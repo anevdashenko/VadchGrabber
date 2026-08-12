@@ -23,14 +23,27 @@ class HttpClient:
         self.cookie_jar = cookie_jar or CookieJar()
         self._opener = build_opener(HTTPCookieProcessor(self.cookie_jar))
 
-    def request(self, url: str, *, method: str = "GET") -> bytes:
-        headers = {"User-Agent": self.user_agent}
-        request = Request(url, headers=headers, method=method)
+    def request(
+        self,
+        url: str,
+        *,
+        method: str = "GET",
+        headers: dict[str, str] | None = None,
+    ) -> bytes:
+        merged = {"User-Agent": self.user_agent}
+        if headers:
+            merged.update(headers)
+        request = Request(url, headers=merged, method=method)
         with self._opener.open(request, timeout=self.timeout_sec) as response:
             return response.read()
 
-    def get_json(self, url: str) -> dict[str, Any]:
-        raw = self.request(url).decode("utf-8", errors="replace")
+    def get_json(
+        self,
+        url: str,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
+        raw = self.request(url, headers=headers).decode("utf-8", errors="replace")
         data = json.loads(raw)
         if not isinstance(data, dict):
             raise ValueError("Expected JSON object")

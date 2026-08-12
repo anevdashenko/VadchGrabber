@@ -17,6 +17,7 @@ from app.http_client import HttpClient
 from app.jobs import JobStore
 from app.models import download_key, guess_content_type, sanitize_path_part
 from app.path_layout import build_dest_path, default_path_mode
+from app.scan_log import NullScanLogger
 
 
 _TAG_RE = re.compile(r"<[^>]+>")
@@ -56,9 +57,11 @@ class DvachGrabber:
             raise ValueError("http_client is not configured")
         path_mode = default_path_mode(entry_point)
         scan_date = str(config.get("scan_date") or "")
+        log = config.get("scan_logger") or NullScanLogger()
 
         board, thread_num = self._parse_target(url)
         base = "https://2ch.org"
+        log.info(f"dvach scan begin board={board} lookback_h={lookback_hours}")
 
         if thread_num is not None:
             thread_ids = [thread_num]
@@ -120,6 +123,7 @@ class DvachGrabber:
                         nested_path=nested_path,
                         filename=name,
                         scan_date=scan_date,
+                        site=site,
                         uniq_prefix=str(thread_id),
                     )
                     item = DownloadItem(
@@ -142,8 +146,14 @@ class DvachGrabber:
                     )
                     jobs.bump(job_id, found=1)
                     download_manager.enqueue(item)
+                    log.info(
+                        f"dvach queue thread={thread_id} post={post_num} "
+                        f"src={source_url} dest={dest_path}"
+                    )
 
             self._sleep(delay_ms)
+
+        log.info(f"dvach scan end board={board}")
 
     def _parse_target(self, url: str) -> tuple[str, int | None]:
         parsed = urlparse(url)

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import re
+import threading
 import time
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -15,10 +17,15 @@ from app.http_client import HttpClient
 from app.jobs import JobStore
 from app.models import download_key, guess_content_type, sanitize_path_part
 from app.path_layout import build_dest_path, default_path_mode
+from app.scan_log import NullScanLogger
 
 
 _SUB_RE = re.compile(r"^/r/([A-Za-z0-9_]+)/?", re.I)
 _EXT_RE = re.compile(r"\.[A-Za-z0-9]{2,5}(?:$|\?)")
+_REDGIFS_ID_RE = re.compile(
+    r"redgifs\.com/(?:watch|ifr)/([A-Za-z0-9_-]+)",
+    re.I,
+)
 
 
 class RedditGrabber:
@@ -29,6 +36,9 @@ class RedditGrabber:
         "old.reddit.com",
         "new.reddit.com",
     )
+
+    _redgifs_token: str | None = None
+    _redgifs_lock = threading.Lock()
 
     def supports(self, url: str) -> bool:
         host = urlparse(url).netloc.lower()
@@ -48,6 +58,7 @@ class RedditGrabber:
         http_client = config.get("http_client")
         if not isinstance(http_client, HttpClient):
             raise ValueError("http_client is not configured")
+        log = config.get("scan_logger") or NullScanLogger()
 
         lookback_hours = int(entry_point["lookback_hours"])
         delay_ms = int(config["request_delay_ms"])
@@ -60,6 +71,7 @@ class RedditGrabber:
         after: str | None = None
         page = 0
         stop = False
+        log.info(f"reddit scan begin r/{subreddit} lookback_h={lookback_hours}")
 
         while not stop:
             page += 1
@@ -68,6 +80,7 @@ class RedditGrabber:
                 job_id,
                 message=f"Scanning r/{subreddit} page {page}",
             )
+            log.info(f"reddit listing page={page} url={listing_url}")
             try:
                 payload = http_client.get_json(listing_url)
             except (HTTPError, URLError, TimeoutError, ValueError) as exc:
@@ -95,12 +108,16 @@ class RedditGrabber:
                     extensions=extensions,
                     path_mode=path_mode,
                     scan_date=scan_date,
+                    http_client=http_client,
+                    log=log,
                 )
 
             after = data.get("after")
             if stop or not after:
                 break
             self._sleep(delay_ms)
+
+        log.info(f"reddit scan end r/{subreddit}")
 
     def _enqueue_post_media(
         self,
@@ -114,14 +131,23 @@ class RedditGrabber:
         extensions: list[str],
         path_mode: str,
         scan_date: str,
+        http_client: HttpClient,
+        log: Any,
     ) -> None:
         post_id = str(post.get("id") or "unknown")
         title = sanitize_path_part(str(post.get("title") or "untitled"))
         folder = f"{post_id}_{title}"
-        media_urls = self._extract_media_urls(post)
+        permalink = str(post.get("permalink") or "")
+        media_urls = self._extract_media_urls(post, http_client=http_client, log=log)
+        log.info(
+            f"reddit post id={post_id} title={post.get('title')!r} "
+            f"domain={post.get('domain')} url={post.get('url')} "
+            f"permalink={permalink} media_candidates={len(media_urls)}"
+        )
 
         seen: set[str] = set()
         index = 0
+        queued = 0
         for source_url in media_urls:
             source_url = self._clean_url(source_url)
             if not source_url or source_url in seen:
@@ -130,15 +156,17 @@ class RedditGrabber:
 
             filename = self._filename_for_url(source_url, index=index)
             if not is_media_filename(filename, extensions):
-                # Allow reddit video fallback even if query string obscures extension.
-                if ".mp4" not in source_url.lower() and not any(
-                    source_url.lower().endswith(ext) for ext in extensions
+                lower = source_url.lower()
+                if ".mp4" not in lower and not any(
+                    lower.endswith(ext) for ext in extensions
                 ):
+                    log.info(f"reddit skip non-media url={source_url}")
                     continue
                 if not filename.lower().endswith(tuple(extensions)):
-                    if ".mp4" in source_url.lower():
+                    if ".mp4" in lower:
                         filename = f"{post_id}_{index}.mp4"
                     else:
+                        log.info(f"reddit skip unresolved ext url={source_url}")
                         continue
 
             index += 1
@@ -148,6 +176,7 @@ class RedditGrabber:
                 nested_path=nested_path,
                 filename=filename,
                 scan_date=scan_date,
+                site="reddit.com",
                 uniq_prefix=post_id,
             )
             key = download_key(source_url=source_url)
@@ -170,22 +199,30 @@ class RedditGrabber:
             )
             jobs.bump(job_id, found=1)
             download_manager.enqueue(item)
+            queued += 1
+            log.info(f"reddit queue post={post_id} src={source_url} dest={dest_path}")
 
-    def _extract_media_urls(self, post: dict[str, Any]) -> list[str]:
-        urls: list[str] = []
+        if queued == 0:
+            log.info(f"reddit post id={post_id} nothing queued")
+
+    def _extract_media_urls(
+        self,
+        post: dict[str, Any],
+        *,
+        http_client: HttpClient,
+        log: Any,
+    ) -> list[str]:
+        animated: list[str] = []
+        static: list[str] = []
 
         # Native reddit video
-        media = post.get("media") or {}
-        reddit_video = media.get("reddit_video") or {}
-        if reddit_video.get("fallback_url"):
-            urls.append(str(reddit_video["fallback_url"]))
+        for block_name in ("media", "secure_media"):
+            block = post.get(block_name) or {}
+            reddit_video = block.get("reddit_video") or {}
+            if reddit_video.get("fallback_url"):
+                animated.append(str(reddit_video["fallback_url"]))
 
-        secure_media = post.get("secure_media") or {}
-        secure_video = secure_media.get("reddit_video") or {}
-        if secure_video.get("fallback_url"):
-            urls.append(str(secure_video["fallback_url"]))
-
-        # Gallery
+        # Gallery / media_metadata — prefer mp4/gif over still
         metadata = post.get("media_metadata") or {}
         if isinstance(metadata, dict):
             for item in metadata.values():
@@ -194,33 +231,102 @@ class RedditGrabber:
                 if item.get("status") and item.get("status") != "valid":
                     continue
                 source = item.get("s") or {}
-                for key in ("u", "gif", "mp4"):
+                picked = None
+                for key in ("mp4", "gif", "u"):
                     if source.get(key):
-                        urls.append(str(source[key]))
+                        picked = str(source[key])
                         break
+                if not picked:
+                    continue
+                if picked.lower().endswith((".mp4", ".gif")) or "mp4" in picked.lower():
+                    animated.append(picked)
+                else:
+                    static.append(picked)
 
-        # Preview images / gif mp4
+        # Preview: prefer animated variants over still frame
         preview = post.get("preview") or {}
         images = preview.get("images") or []
         for image in images:
             if not isinstance(image, dict):
                 continue
-            source = image.get("source") or {}
-            if source.get("url"):
-                urls.append(str(source["url"]))
             variants = image.get("variants") or {}
-            for variant_name in ("gif", "mp4"):
+            got_animated = False
+            for variant_name in ("mp4", "gif"):
                 variant = variants.get(variant_name) or {}
                 variant_source = variant.get("source") or {}
                 if variant_source.get("url"):
-                    urls.append(str(variant_source["url"]))
+                    animated.append(str(variant_source["url"]))
+                    got_animated = True
+            if not got_animated:
+                source = image.get("source") or {}
+                if source.get("url"):
+                    static.append(str(source["url"]))
 
-        # Direct url (i.redd.it, imgur, etc.)
+        # Direct / embed hosts
         url = str(post.get("url_overridden_by_dest") or post.get("url") or "")
         if url:
-            urls.append(url)
+            host = urlparse(url).netloc.lower()
+            if "redgifs.com" in host:
+                resolved = self._resolve_redgifs(url, http_client=http_client, log=log)
+                animated.extend(resolved)
+            elif url.lower().endswith(".gifv"):
+                animated.append(url[:-5] + ".mp4")
+            else:
+                # i.redd.it / imgur direct etc.
+                lower = url.lower()
+                if any(lower.endswith(ext) for ext in (".mp4", ".webm", ".gif")):
+                    animated.append(url)
+                else:
+                    static.append(url)
 
-        return urls
+        # If we already have real video/gif, skip still posters/previews.
+        if animated:
+            return animated
+        return static
+
+    def _resolve_redgifs(
+        self,
+        url: str,
+        *,
+        http_client: HttpClient,
+        log: Any,
+    ) -> list[str]:
+        match = _REDGIFS_ID_RE.search(url)
+        if not match:
+            log.info(f"redgifs unresolved id from url={url}")
+            return []
+        gif_id = match.group(1)
+        try:
+            token = self._get_redgifs_token(http_client)
+            data = http_client.get_json(
+                f"https://api.redgifs.com/v2/gifs/{gif_id}",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            gif = data.get("gif") or {}
+            urls = gif.get("urls") or {}
+            for key in ("hd", "sd", "gif"):
+                if urls.get(key):
+                    media_url = str(urls[key])
+                    log.info(f"redgifs resolved id={gif_id} via={key} url={media_url}")
+                    return [media_url]
+            log.info(f"redgifs no media urls id={gif_id}")
+        except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+            log.info(f"redgifs resolve failed id={gif_id} err={exc}")
+            # Reset token on auth-ish failures.
+            with self._redgifs_lock:
+                type(self)._redgifs_token = None
+        return []
+
+    def _get_redgifs_token(self, http_client: HttpClient) -> str:
+        with self._redgifs_lock:
+            if type(self)._redgifs_token:
+                return type(self)._redgifs_token
+            payload = http_client.get_json("https://api.redgifs.com/v2/auth/temporary")
+            token = str(payload.get("token") or "")
+            if not token:
+                raise ValueError("RedGIFs token missing")
+            type(self)._redgifs_token = token
+            return token
 
     def _listing_url(self, subreddit: str, *, after: str | None) -> str:
         query = {"limit": "100", "raw_json": "1"}
@@ -240,7 +346,6 @@ class RedditGrabber:
         text = unquote(str(url or "")).replace("&amp;", "&").strip()
         if not text:
             return ""
-        # preview.redd.it sometimes needs raw decode already handled
         return text
 
     @staticmethod
@@ -249,11 +354,9 @@ class RedditGrabber:
         name = unquote(parsed.path.rsplit("/", 1)[-1] or "")
         if not name or name in (".", ".."):
             name = f"media_{index}"
-        # Strip query-looking leftovers
         if "?" in name:
             name = name.split("?", 1)[0]
         if not _EXT_RE.search(name):
-            # Infer from URL
             lower = url.lower()
             if ".mp4" in lower:
                 name = f"{name}.mp4"

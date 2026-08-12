@@ -90,6 +90,13 @@ class UpdateService:
             with self._scan_lock:
                 scan_date = datetime.now().strftime("%Y-%m-%d")
                 runtime_config["scan_date"] = scan_date
+                log = runtime_config.get("scan_logger")
+                if log is not None:
+                    log.info(
+                        f"job={job_id} start scan entry={entry.get('id')} "
+                        f"url={entry.get('url')} path_mode={entry.get('path_mode', 'nested')} "
+                        f"lookback_h={entry.get('lookback_hours')} date={scan_date}"
+                    )
                 self._jobs.update(
                     job_id,
                     phase="scanning",

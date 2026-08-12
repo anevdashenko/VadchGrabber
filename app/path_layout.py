@@ -18,6 +18,7 @@ def build_dest_path(
     nested_path: str,
     filename: str,
     scan_date: str,
+    site: str = "",
     uniq_prefix: str = "",
 ) -> str:
     mode = validate_path_mode(path_mode or PATH_MODE_NESTED)
@@ -26,6 +27,7 @@ def build_dest_path(
     if mode == PATH_MODE_NESTED:
         return nested_path.replace("\\", "/")
 
+    site_part = sanitize_path_part(site or "unknown-site", max_len=80)
     date_part = sanitize_path_part(scan_date or "unknown-date", max_len=32)
     prefix = sanitize_path_part(str(uniq_prefix or ""), max_len=40)
     if prefix:
@@ -35,7 +37,7 @@ def build_dest_path(
 
     # Avoid accidental absolute/relative escapes.
     flat_name = PurePosixPath(flat_name).name
-    return f"{date_part}/{flat_name}"
+    return f"{site_part}/{date_part}/{flat_name}"
 
 
 def default_path_mode(entry_point: dict) -> str:

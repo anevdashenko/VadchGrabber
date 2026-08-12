@@ -10,9 +10,9 @@
   "open_browser": true,
   "download_workers": 3,
   "http_timeout_sec": 30,
-  "http_user_agent": "vachGrabber/1.0",
-  "request_delay_ms": 500,
-  "download_delay_ms": 300,
+  "http_user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+  "request_delay_ms": 1000,
+  "download_delay_ms": 500,
   "media_extensions": [
     ".jpg",
     ".jpeg",
@@ -22,5 +22,6 @@
     ".mp4",
     ".webp"
   ],
-  "cookies_path": "cookies.txt"
+  "cookies_path": "cookies.txt",
+  "log_path": "logs/vachgrabber.log"
 }

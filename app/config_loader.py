@@ -26,6 +26,7 @@ REQUIRED_KEYS = (
     "download_delay_ms",
     "media_extensions",
     "cookies_path",
+    "log_path",
 )
 
 EDITABLE_SETTINGS_KEYS = (
@@ -56,7 +57,9 @@ def save_config(config_path: Path | str, data: dict[str, Any]) -> None:
     if missing:
         raise ValueError(f"Config missing keys: {', '.join(missing)}")
 
-    payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    # Persist only known JSON-serializable keys (ignore runtime objects).
+    serializable = {key: data[key] for key in REQUIRED_KEYS}
+    payload = json.dumps(serializable, ensure_ascii=False, indent=2) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(
         prefix=f".{path.name}.",

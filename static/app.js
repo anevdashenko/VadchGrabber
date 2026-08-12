@@ -35,13 +35,21 @@
   const jobByEntry = {};
 
   async function api(path, options = {}) {
-    const response = await fetch(path, {
-      headers: {
-        "Content-Type": "application/json",
-        ...(options.headers || {}),
-      },
-      ...options,
-    });
+    let response;
+    try {
+      response = await fetch(path, {
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {}),
+        },
+        ...options,
+      });
+    } catch (err) {
+      const detail = (err && err.message) || "network error";
+      throw new Error(
+        `Сервер недоступен (${detail}). Проверь, что vachGrabber запущен.`
+      );
+    }
 
     let data = null;
     const text = await response.text();
@@ -129,7 +137,9 @@
       meta.className = "entry-meta";
       const pathMode = entry.path_mode || "nested";
       const pathLabel =
-        pathMode === "flat_by_scan_date" ? "путь: дата скана" : "путь: nested";
+        pathMode === "flat_by_scan_date"
+          ? "путь: сайт/дата"
+          : "путь: nested";
       meta.textContent = `Интервал: ${entry.lookback_hours} ч · ${pathLabel}`;
 
       const progress = document.createElement("p");
@@ -246,7 +256,14 @@
   }
 
   function closeSettings() {
+    showSettingsError("");
+    settingsSaveBtn.disabled = false;
     settingsDialog.close();
+  }
+
+  function closeDialog() {
+    showFormError("");
+    dialog.close();
   }
 
   async function deleteEntry(id) {
@@ -369,18 +386,31 @@
     urlInput.focus();
   }
 
-  function closeDialog() {
-    dialog.close();
-  }
-
   addBtn.addEventListener("click", openDialog);
   updateAllBtn.addEventListener("click", startUpdateAll);
   settingsBtn.addEventListener("click", openSettings);
-  cancelBtn.addEventListener("click", closeDialog);
-  settingsCancelBtn.addEventListener("click", closeSettings);
+  settingsCancelBtn.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeSettings();
+  });
+  cancelBtn.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeDialog();
+  });
   useBrowserUaBtn.addEventListener("click", () => {
     uaInput.value = navigator.userAgent || "";
     uaInput.focus();
+  });
+
+  // Escape closes dialogs (backdrop click still ignored).
+  dialog.addEventListener("cancel", () => {
+    showFormError("");
+  });
+  settingsDialog.addEventListener("cancel", () => {
+    showSettingsError("");
+    settingsSaveBtn.disabled = false;
   });
 
   settingsForm.addEventListener("submit", async (event) => {
@@ -464,14 +494,15 @@
   });
 
   dialog.addEventListener("click", (event) => {
+    // Keep backdrop non-closing; only buttons/Escape close.
     if (event.target === dialog) {
-      closeDialog();
+      event.stopPropagation();
     }
   });
 
   settingsDialog.addEventListener("click", (event) => {
     if (event.target === settingsDialog) {
-      closeSettings();
+      event.stopPropagation();
     }
   });
 

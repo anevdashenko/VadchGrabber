@@ -12,6 +12,7 @@ from app.grabbers import GrabberRegistry
 from app.http_client import create_http_client
 from app.http_server import run_server
 from app.jobs import JobStore
+from app.scan_log import create_scan_logger
 from app.settings_service import SettingsService
 from app.state_store import StateStore
 from app.update_service import UpdateService
@@ -39,6 +40,8 @@ def main() -> int:
 
     http_client = create_http_client(config, base_dir=root)
     cookie_count = len(list(http_client.cookie_jar))
+    scan_logger = create_scan_logger(config, base_dir=root)
+    config["scan_logger"] = scan_logger
 
     store = StateStore(state_path)
     store.ensure_exists()
@@ -74,6 +77,9 @@ def main() -> int:
         print(f"vachGrabber admin UI: {url}")
         print(f"Output directory: {output_dir}")
         print(f"Cookies loaded: {cookie_count}")
+        log_path = str(config.get("log_path") or "").strip()
+        if log_path:
+            print(f"Log file: {resolve_path(root, log_path)}")
         print("Press Ctrl+C to stop.")
         if config.get("open_browser", True):
             webbrowser.open(url)

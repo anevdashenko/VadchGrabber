@@ -154,7 +154,9 @@ def create_handler(
                 self._send_error_json(HTTPStatus.BAD_REQUEST, str(exc))
             except json.JSONDecodeError:
                 self._send_error_json(HTTPStatus.BAD_REQUEST, "Invalid JSON body")
-            except OSError as exc:
+            except (OSError, TypeError) as exc:
+                self._send_error_json(HTTPStatus.INTERNAL_SERVER_ERROR, str(exc))
+            except Exception as exc:  # noqa: BLE001
                 self._send_error_json(HTTPStatus.INTERNAL_SERVER_ERROR, str(exc))
 
         def do_DELETE(self) -> None:  # noqa: N802
