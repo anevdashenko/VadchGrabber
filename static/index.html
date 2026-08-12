@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vachGrabber — входные точки</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <p class="eyebrow">vachGrabber</p>
+        <h1>Входные точки</h1>
+        <p class="subtitle">URL, с которых будет собираться и проверяться контент</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost" id="settings-btn">Settings</button>
+        <button type="button" class="btn btn-ghost" id="update-all-btn">Update All</button>
+        <button type="button" class="btn btn-primary" id="add-btn">Add</button>
+      </div>
+    </header>
+
+    <section class="panel" aria-labelledby="list-heading">
+      <div class="panel-head">
+        <h2 id="list-heading">Список</h2>
+        <span class="count" id="count-label">0</span>
+      </div>
+
+      <div id="empty-state" class="empty hidden">
+        <p>Пока нет входных точек.</p>
+        <p class="muted">Нажмите Add, чтобы добавить URL и интервал в часах.</p>
+      </div>
+
+      <ul id="entry-list" class="entry-list"></ul>
+      <p id="error-banner" class="error-banner hidden" role="alert"></p>
+    </section>
+  </div>
+
+  <dialog id="add-dialog" class="dialog">
+    <form method="dialog" id="add-form" class="dialog-form">
+      <header class="dialog-header">
+        <h2>Добавить входную точку</h2>
+        <p class="muted">Укажите URL и интервал lookback от текущего времени (в часах).</p>
+      </header>
+
+      <label class="field">
+        <span>URL</span>
+        <input
+          type="url"
+          id="url-input"
+          name="url"
+          placeholder="https://old.reddit.com/r/example/ or https://2ch.org/b"
+          required
+          autocomplete="off"
+        >
+      </label>
+
+      <label class="field">
+        <span>Интервал (часы)</span>
+        <input
+          type="number"
+          id="lookback-input"
+          name="lookback_hours"
+          min="1"
+          step="1"
+          required
+        >
+      </label>
+
+      <label class="field">
+        <span>Путь сохранения</span>
+        <select id="path-mode-input" name="path_mode" required>
+          <option value="nested">По сайту / теме / content</option>
+          <option value="flat_by_scan_date">Плоская папка по дате скана</option>
+        </select>
+      </label>
+
+      <p id="form-error" class="form-error hidden" role="alert"></p>
+
+      <footer class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="cancel-btn" value="cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="save-btn">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" class="dialog">
+    <form method="dialog" id="settings-form" class="dialog-form">
+      <header class="dialog-header">
+        <h2>Settings</h2>
+        <p class="muted">Сохраняется в config.json. User-Agent и задержки для граббера/скачивателя.</p>
+      </header>
+
+      <label class="field">
+        <span>User-Agent</span>
+        <div class="field-row">
+          <input type="text" id="ua-input" name="http_user_agent" required autocomplete="off">
+          <button type="button" class="btn btn-ghost" id="use-browser-ua-btn">Use browser UA</button>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>Grabber delay (ms)</span>
+        <input type="number" id="grabber-delay-input" name="request_delay_ms" min="0" step="1" required>
+      </label>
+
+      <label class="field">
+        <span>Download delay (ms)</span>
+        <input type="number" id="download-delay-input" name="download_delay_ms" min="0" step="1" required>
+      </label>
+
+      <p id="settings-error" class="form-error hidden" role="alert"></p>
+
+      <footer class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="settings-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="settings-save-btn">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

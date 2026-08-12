@@ -1,0 +1,479 @@
+(() => {
+  const addBtn = document.getElementById("add-btn");
+  const updateAllBtn = document.getElementById("update-all-btn");
+  const settingsBtn = document.getElementById("settings-btn");
+  const cancelBtn = document.getElementById("cancel-btn");
+  const dialog = document.getElementById("add-dialog");
+  const form = document.getElementById("add-form");
+  const urlInput = document.getElementById("url-input");
+  const lookbackInput = document.getElementById("lookback-input");
+  const pathModeInput = document.getElementById("path-mode-input");
+  const formError = document.getElementById("form-error");
+  const errorBanner = document.getElementById("error-banner");
+  const entryList = document.getElementById("entry-list");
+  const emptyState = document.getElementById("empty-state");
+  const countLabel = document.getElementById("count-label");
+  const settingsDialog = document.getElementById("settings-dialog");
+  const settingsForm = document.getElementById("settings-form");
+  const settingsCancelBtn = document.getElementById("settings-cancel-btn");
+  const settingsError = document.getElementById("settings-error");
+  const uaInput = document.getElementById("ua-input");
+  const useBrowserUaBtn = document.getElementById("use-browser-ua-btn");
+  const grabberDelayInput = document.getElementById("grabber-delay-input");
+  const downloadDelayInput = document.getElementById("download-delay-input");
+  const settingsSaveBtn = document.getElementById("settings-save-btn");
+
+  let config = {
+    default_lookback_hours: 24,
+    min_lookback_hours: 1,
+    max_lookback_hours: 8760,
+  };
+
+  /** @type {Record<string, string>} */
+  const pollingJobs = {};
+  /** @type {Record<string, any>} */
+  const jobByEntry = {};
+
+  async function api(path, options = {}) {
+    const response = await fetch(path, {
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
+      ...options,
+    });
+
+    let data = null;
+    const text = await response.text();
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = { error: text };
+      }
+    }
+
+    if (!response.ok) {
+      const message = (data && data.error) || `HTTP ${response.status}`;
+      throw new Error(message);
+    }
+
+    return data;
+  }
+
+  function showBanner(message) {
+    if (!message) {
+      errorBanner.classList.add("hidden");
+      errorBanner.textContent = "";
+      return;
+    }
+    errorBanner.textContent = message;
+    errorBanner.classList.remove("hidden");
+  }
+
+  function showFormError(message) {
+    if (!message) {
+      formError.classList.add("hidden");
+      formError.textContent = "";
+      return;
+    }
+    formError.textContent = message;
+    formError.classList.remove("hidden");
+  }
+
+  function formatJobProgress(job) {
+    if (!job) {
+      return "";
+    }
+    const phase = job.phase || "";
+    const status = job.status || "";
+    const parts = [
+      `found ${job.found || 0}`,
+      `queued ${job.queued || 0}`,
+      `downloaded ${job.downloaded || 0}`,
+      `skipped ${job.skipped || 0}`,
+      `failed ${job.failed || 0}`,
+    ];
+    const counters = parts.join(", ");
+    if (status === "running") {
+      return `${phase}… — ${counters}`;
+    }
+    if (status === "error") {
+      return `error — ${job.message || "failed"} (${counters})`;
+    }
+    return `${status} — ${job.message || counters}`;
+  }
+
+  function renderEntries(entries) {
+    entryList.innerHTML = "";
+    countLabel.textContent = String(entries.length);
+
+    if (!entries.length) {
+      emptyState.classList.remove("hidden");
+      return;
+    }
+
+    emptyState.classList.add("hidden");
+
+    for (const entry of entries) {
+      const item = document.createElement("li");
+      item.className = "entry-item";
+      item.dataset.entryId = entry.id;
+
+      const info = document.createElement("div");
+      const url = document.createElement("p");
+      url.className = "entry-url";
+      url.textContent = entry.url;
+
+      const meta = document.createElement("p");
+      meta.className = "entry-meta";
+      const pathMode = entry.path_mode || "nested";
+      const pathLabel =
+        pathMode === "flat_by_scan_date" ? "путь: дата скана" : "путь: nested";
+      meta.textContent = `Интервал: ${entry.lookback_hours} ч · ${pathLabel}`;
+
+      const progress = document.createElement("p");
+      progress.className = "entry-progress";
+      progress.dataset.role = "progress";
+
+      const job = jobByEntry[entry.id] || entry.active_job || null;
+      if (job) {
+        jobByEntry[entry.id] = job;
+        progress.textContent = formatJobProgress(job);
+        progress.classList.remove("hidden");
+      } else {
+        progress.classList.add("hidden");
+      }
+
+      info.append(url, meta, progress);
+
+      const actions = document.createElement("div");
+      actions.className = "entry-actions";
+
+      const updateBtn = document.createElement("button");
+      updateBtn.type = "button";
+      updateBtn.className = "btn btn-ghost";
+      updateBtn.textContent = "Update";
+      updateBtn.dataset.role = "update";
+      const running = job && job.status === "running";
+      updateBtn.disabled = Boolean(running);
+      updateBtn.addEventListener("click", () => startUpdate(entry.id, updateBtn));
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "btn btn-danger";
+      removeBtn.textContent = "Delete";
+      removeBtn.addEventListener("click", () => deleteEntry(entry.id));
+
+      actions.append(updateBtn, removeBtn);
+      item.append(info, actions);
+      entryList.append(item);
+
+      if (running && job.id && !pollingJobs[entry.id]) {
+        pollJob(entry.id, job.id);
+      }
+    }
+  }
+
+  function updateEntryProgress(entryId, job) {
+    jobByEntry[entryId] = job;
+    const item = entryList.querySelector(`[data-entry-id="${entryId}"]`);
+    if (!item) {
+      syncUpdateAllButton();
+      return;
+    }
+    const progress = item.querySelector('[data-role="progress"]');
+    const updateBtn = item.querySelector('[data-role="update"]');
+    if (progress) {
+      progress.textContent = formatJobProgress(job);
+      progress.classList.toggle("hidden", !job);
+    }
+    if (updateBtn) {
+      updateBtn.disabled = job && job.status === "running";
+    }
+    syncUpdateAllButton();
+  }
+
+  async function loadEntries() {
+    try {
+      const data = await api("/api/entry-points");
+      for (const entry of data.entry_points || []) {
+        if (entry.active_job) {
+          jobByEntry[entry.id] = entry.active_job;
+        }
+      }
+      renderEntries(data.entry_points || []);
+      syncUpdateAllButton();
+      showBanner("");
+    } catch (err) {
+      showBanner(err.message || "Не удалось загрузить список");
+    }
+  }
+
+  async function loadConfig() {
+    try {
+      config = await api("/api/config");
+      lookbackInput.min = String(config.min_lookback_hours);
+      lookbackInput.max = String(config.max_lookback_hours);
+      lookbackInput.value = String(config.default_lookback_hours);
+      fillSettingsForm();
+    } catch (err) {
+      showBanner(err.message || "Не удалось загрузить конфиг");
+    }
+  }
+
+  function fillSettingsForm() {
+    uaInput.value = config.http_user_agent || "";
+    grabberDelayInput.value = String(config.request_delay_ms ?? 0);
+    downloadDelayInput.value = String(config.download_delay_ms ?? 0);
+  }
+
+  function showSettingsError(message) {
+    if (!message) {
+      settingsError.classList.add("hidden");
+      settingsError.textContent = "";
+      return;
+    }
+    settingsError.textContent = message;
+    settingsError.classList.remove("hidden");
+  }
+
+  function openSettings() {
+    showSettingsError("");
+    fillSettingsForm();
+    settingsDialog.showModal();
+    uaInput.focus();
+  }
+
+  function closeSettings() {
+    settingsDialog.close();
+  }
+
+  async function deleteEntry(id) {
+    const confirmed = window.confirm("Удалить эту входную точку?");
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await api(`/api/entry-points/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      delete jobByEntry[id];
+      delete pollingJobs[id];
+      await loadEntries();
+    } catch (err) {
+      showBanner(err.message || "Не удалось удалить");
+    }
+  }
+
+  async function startUpdate(entryId, button) {
+    button.disabled = true;
+    try {
+      const job = await api(`/api/entry-points/${encodeURIComponent(entryId)}/update`, {
+        method: "POST",
+        body: "{}",
+      });
+      updateEntryProgress(entryId, job);
+      pollJob(entryId, job.id);
+      showBanner("");
+    } catch (err) {
+      button.disabled = false;
+      showBanner(err.message || "Не удалось запустить Update");
+    }
+  }
+
+  function syncUpdateAllButton() {
+    const hasEntries = Number(countLabel.textContent || "0") > 0;
+    updateAllBtn.disabled = !hasEntries;
+  }
+
+  async function startUpdateAll() {
+    updateAllBtn.disabled = true;
+    try {
+      const result = await api("/api/entry-points/update-all", {
+        method: "POST",
+        body: "{}",
+      });
+
+      for (const job of result.started || []) {
+        updateEntryProgress(job.entry_point_id, job);
+        pollJob(job.entry_point_id, job.id);
+      }
+
+      const parts = [];
+      if (result.started_count) {
+        parts.push(`started ${result.started_count}`);
+      }
+      if (result.skipped_count) {
+        parts.push(`skipped ${result.skipped_count}`);
+      }
+      if (result.error_count) {
+        parts.push(`errors ${result.error_count}`);
+      }
+
+      if (result.error_count) {
+        const firstError =
+          (result.errors && result.errors[0] && result.errors[0].error) || "";
+        showBanner(
+          `Update All: ${parts.join(", ")}${firstError ? ` — ${firstError}` : ""}`
+        );
+      } else if (!result.started_count && !result.skipped_count) {
+        showBanner("Нет входных точек для Update All");
+      } else {
+        showBanner("");
+      }
+
+      await loadEntries();
+    } catch (err) {
+      showBanner(err.message || "Не удалось запустить Update All");
+      syncUpdateAllButton();
+    }
+  }
+
+  function pollJob(entryId, jobId) {
+    if (pollingJobs[entryId] === jobId) {
+      return;
+    }
+    pollingJobs[entryId] = jobId;
+
+    const tick = async () => {
+      if (pollingJobs[entryId] !== jobId) {
+        return;
+      }
+      try {
+        const job = await api(`/api/jobs/${encodeURIComponent(jobId)}`);
+        updateEntryProgress(entryId, job);
+        if (job.status === "running") {
+          window.setTimeout(tick, 1000);
+          return;
+        }
+        delete pollingJobs[entryId];
+      } catch (err) {
+        delete pollingJobs[entryId];
+        showBanner(err.message || "Ошибка опроса job");
+      }
+    };
+
+    window.setTimeout(tick, 800);
+  }
+
+  function openDialog() {
+    showFormError("");
+    form.reset();
+    lookbackInput.value = String(config.default_lookback_hours);
+    lookbackInput.min = String(config.min_lookback_hours);
+    lookbackInput.max = String(config.max_lookback_hours);
+    pathModeInput.value = "nested";
+    dialog.showModal();
+    urlInput.focus();
+  }
+
+  function closeDialog() {
+    dialog.close();
+  }
+
+  addBtn.addEventListener("click", openDialog);
+  updateAllBtn.addEventListener("click", startUpdateAll);
+  settingsBtn.addEventListener("click", openSettings);
+  cancelBtn.addEventListener("click", closeDialog);
+  settingsCancelBtn.addEventListener("click", closeSettings);
+  useBrowserUaBtn.addEventListener("click", () => {
+    uaInput.value = navigator.userAgent || "";
+    uaInput.focus();
+  });
+
+  settingsForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showSettingsError("");
+
+    const userAgent = uaInput.value.trim();
+    const grabberDelay = Number(grabberDelayInput.value);
+    const downloadDelay = Number(downloadDelayInput.value);
+
+    if (!userAgent) {
+      showSettingsError("Укажите User-Agent");
+      return;
+    }
+    if (!Number.isInteger(grabberDelay) || grabberDelay < 0) {
+      showSettingsError("Grabber delay должен быть целым числом >= 0");
+      return;
+    }
+    if (!Number.isInteger(downloadDelay) || downloadDelay < 0) {
+      showSettingsError("Download delay должен быть целым числом >= 0");
+      return;
+    }
+
+    settingsSaveBtn.disabled = true;
+    try {
+      config = await api("/api/config", {
+        method: "PUT",
+        body: JSON.stringify({
+          http_user_agent: userAgent,
+          request_delay_ms: grabberDelay,
+          download_delay_ms: downloadDelay,
+        }),
+      });
+      fillSettingsForm();
+      closeSettings();
+      showBanner("");
+    } catch (err) {
+      showSettingsError(err.message || "Не удалось сохранить settings");
+    } finally {
+      settingsSaveBtn.disabled = false;
+    }
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showFormError("");
+
+    const url = urlInput.value.trim();
+    const lookbackHours = Number(lookbackInput.value);
+    const pathMode = pathModeInput.value || "nested";
+
+    if (!url) {
+      showFormError("Укажите URL");
+      return;
+    }
+
+    if (!Number.isInteger(lookbackHours)) {
+      showFormError("Интервал должен быть целым числом часов");
+      return;
+    }
+
+    const saveBtn = document.getElementById("save-btn");
+    saveBtn.disabled = true;
+
+    try {
+      await api("/api/entry-points", {
+        method: "POST",
+        body: JSON.stringify({
+          url,
+          lookback_hours: lookbackHours,
+          path_mode: pathMode,
+        }),
+      });
+      closeDialog();
+      await loadEntries();
+    } catch (err) {
+      showFormError(err.message || "Не удалось сохранить");
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) {
+      closeDialog();
+    }
+  });
+
+  settingsDialog.addEventListener("click", (event) => {
+    if (event.target === settingsDialog) {
+      closeSettings();
+    }
+  });
+
+  Promise.all([loadConfig(), loadEntries()]);
+})();

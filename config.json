@@ -1,0 +1,26 @@
+{
+  "host": "127.0.0.1",
+  "port": 8765,
+  "state_path": "state.json",
+  "static_dir": "static",
+  "output_dir": "output",
+  "default_lookback_hours": 24,
+  "min_lookback_hours": 1,
+  "max_lookback_hours": 8760,
+  "open_browser": true,
+  "download_workers": 3,
+  "http_timeout_sec": 30,
+  "http_user_agent": "vachGrabber/1.0",
+  "request_delay_ms": 500,
+  "download_delay_ms": 300,
+  "media_extensions": [
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".gif",
+    ".webm",
+    ".mp4",
+    ".webp"
+  ],
+  "cookies_path": "cookies.txt"
+}
