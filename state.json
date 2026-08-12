@@ -1,11 +1,11 @@
 {
   "entry_points": [
     {
-      "id": "15d3b6d8-840c-49ca-9332-a3b29dbe6fa2",
+      "id": "3d800d0c-31ef-4d8a-ad37-fe2bc3dfbeab",
       "url": "https://old.reddit.com/r/nsfwcosplay/",
-      "lookback_hours": 5,
+      "lookback_hours": 2,
       "path_mode": "flat_by_scan_date",
-      "created_at": "2026-08-12T14:15:01+00:00"
+      "created_at": "2026-08-12T17:56:05+00:00"
     }
   ],
   "downloads": {
@@ -392,6 +392,66 @@
         "post_id": "1vmbhu8",
         "title": "2b showing what under her dress by me excat17"
       }
+    },
+    "sha1:7a20f046f537816f21626a7bf5f4c2d8992a7b02": {
+      "source_url": "https://preview.redd.it/o135tjrqyyih1.jpg?width=853&format=pjpg&auto=webp&s=12a7c4ea77f0a5bac3a4bdb0fc2d4c20aae9bad8",
+      "dest_path": "reddit.com/2026-08-12/1vmipf5_o135tjrqyyih1.jpg",
+      "status": "done",
+      "bytes": 65111,
+      "updated_at": "2026-08-12T17:56:11+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmipf5",
+        "title": "Bunny girl by me Faceless-Brat"
+      }
+    },
+    "sha1:cc3f15ce6618bf8cea414d27f0a43c55a0a43537": {
+      "source_url": "https://preview.redd.it/dc8473sqyyih1.jpg?width=3393&format=pjpg&auto=webp&s=7372679dccd366956047c2fbd15ec5ada5526c19",
+      "dest_path": "reddit.com/2026-08-12/1vmipf5_dc8473sqyyih1.jpg",
+      "status": "done",
+      "bytes": 1021306,
+      "updated_at": "2026-08-12T17:56:12+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmipf5",
+        "title": "Bunny girl by me Faceless-Brat"
+      }
+    },
+    "sha1:4dbed80a2d174566bca76cffed7ac79fd87ff1f9": {
+      "source_url": "https://preview.redd.it/lpjbf2sqyyih1.jpg?width=4032&format=pjpg&auto=webp&s=c4757398b7e0f439eef79c9a2107d592f78e0b9c",
+      "dest_path": "reddit.com/2026-08-12/1vmipf5_lpjbf2sqyyih1.jpg",
+      "status": "done",
+      "bytes": 713900,
+      "updated_at": "2026-08-12T17:56:12+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmipf5",
+        "title": "Bunny girl by me Faceless-Brat"
+      }
+    },
+    "sha1:ff621ef4008c172697c3c98766c1104d41013dbf": {
+      "source_url": "https://preview.redd.it/t8atyzrqyyih1.jpg?width=2218&format=pjpg&auto=webp&s=e882422fc721240daba97d6983ee55f8610d8b7d",
+      "dest_path": "reddit.com/2026-08-12/1vmipf5_t8atyzrqyyih1.jpg",
+      "status": "done",
+      "bytes": 514205,
+      "updated_at": "2026-08-12T17:56:13+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmipf5",
+        "title": "Bunny girl by me Faceless-Brat"
+      }
+    },
+    "sha1:332061f39a7bb8f2ecf62adb248b93fa472dd1e2": {
+      "source_url": "https://preview.redd.it/548aa2sqyyih1.jpg?width=2746&format=pjpg&auto=webp&s=452f4c5622eac6bd20073179d0bcc8e4c39acf8f",
+      "dest_path": "reddit.com/2026-08-12/1vmipf5_548aa2sqyyih1.jpg",
+      "status": "done",
+      "bytes": 977614,
+      "updated_at": "2026-08-12T17:56:13+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmipf5",
+        "title": "Bunny girl by me Faceless-Brat"
+      }
     }
   },
   "jobs": {
@@ -409,6 +469,21 @@
       "message": "Completed",
       "started_at": "2026-08-12T14:15:02+00:00",
       "finished_at": "2026-08-12T14:15:24+00:00"
+    },
+    "6142599c-c463-461f-906b-ddb48c15717d": {
+      "id": "6142599c-c463-461f-906b-ddb48c15717d",
+      "entry_point_id": "3d800d0c-31ef-4d8a-ad37-fe2bc3dfbeab",
+      "status": "done",
+      "phase": "downloading",
+      "found": 5,
+      "queued": 5,
+      "downloaded": 5,
+      "skipped": 0,
+      "failed": 0,
+      "pending": 0,
+      "message": "Completed",
+      "started_at": "2026-08-12T17:56:07+00:00",
+      "finished_at": "2026-08-12T17:56:13+00:00"
     }
   }
 }

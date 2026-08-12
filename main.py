@@ -42,6 +42,7 @@ def main() -> int:
     cookie_count = len(list(http_client.cookie_jar))
     scan_logger = create_scan_logger(config, base_dir=root)
     config["scan_logger"] = scan_logger
+    config["resolved_output_dir"] = output_dir
 
     store = StateStore(state_path)
     store.ensure_exists()

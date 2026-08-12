@@ -6,6 +6,9 @@ import json
 import re
 import threading
 import time
+from html import unescape
+from html.parser import HTMLParser
+from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlparse, urlencode
@@ -26,6 +29,25 @@ _REDGIFS_ID_RE = re.compile(
     r"redgifs\.com/(?:watch|ifr)/([A-Za-z0-9_-]+)",
     re.I,
 )
+_HTTP_URL_RE = re.compile(r"https?://[^\s<>'\"]+", re.I)
+
+
+class _HrefParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.links: list[str] = []
+
+    def handle_starttag(
+        self,
+        tag: str,
+        attrs: list[tuple[str, str | None]],
+    ) -> None:
+        if tag.lower() != "a":
+            return
+        for name, value in attrs:
+            if name.lower() == "href" and value:
+                self.links.append(value)
+                break
 
 
 class RedditGrabber:
@@ -39,6 +61,7 @@ class RedditGrabber:
 
     _redgifs_token: str | None = None
     _redgifs_lock = threading.Lock()
+    _links_file_lock = threading.Lock()
 
     def supports(self, url: str) -> bool:
         host = urlparse(url).netloc.lower()
@@ -68,6 +91,10 @@ class RedditGrabber:
         subreddit = self._parse_subreddit(entry_point["url"])
         path_mode = default_path_mode(entry_point)
         scan_date = str(config.get("scan_date") or "")
+        output_dir_value = config.get("resolved_output_dir")
+        if output_dir_value is None:
+            raise ValueError("resolved_output_dir is not configured")
+        output_dir = Path(output_dir_value).resolve()
         after: str | None = None
         page = 0
         stop = False
@@ -108,6 +135,7 @@ class RedditGrabber:
                     extensions=extensions,
                     path_mode=path_mode,
                     scan_date=scan_date,
+                    output_dir=output_dir,
                     http_client=http_client,
                     log=log,
                 )
@@ -131,10 +159,11 @@ class RedditGrabber:
         extensions: list[str],
         path_mode: str,
         scan_date: str,
+        output_dir: Path,
         http_client: HttpClient,
         log: Any,
     ) -> None:
-        post_id = str(post.get("id") or "unknown")
+        post_id = sanitize_path_part(str(post.get("id") or "unknown"), max_len=40)
         title = sanitize_path_part(str(post.get("title") or "untitled"))
         folder = f"{post_id}_{title}"
         permalink = str(post.get("permalink") or "")
@@ -143,6 +172,18 @@ class RedditGrabber:
             f"reddit post id={post_id} title={post.get('title')!r} "
             f"domain={post.get('domain')} url={post.get('url')} "
             f"permalink={permalink} media_candidates={len(media_urls)}"
+        )
+
+        self._capture_comment_links(
+            permalink=permalink,
+            output_dir=output_dir,
+            subreddit=subreddit,
+            folder=folder,
+            path_mode=path_mode,
+            scan_date=scan_date,
+            post_id=post_id,
+            http_client=http_client,
+            log=log,
         )
 
         seen: set[str] = set()
@@ -204,6 +245,185 @@ class RedditGrabber:
 
         if queued == 0:
             log.info(f"reddit post id={post_id} nothing queued")
+
+    def _capture_comment_links(
+        self,
+        *,
+        permalink: str,
+        output_dir: Path,
+        subreddit: str,
+        folder: str,
+        path_mode: str,
+        scan_date: str,
+        post_id: str,
+        http_client: HttpClient,
+        log: Any,
+    ) -> None:
+        if not permalink.startswith("/r/"):
+            log.info(f"reddit comments skipped post={post_id} invalid permalink")
+            return
+
+        comments_url = (
+            f"https://old.reddit.com{permalink.rstrip('/')}.json"
+            "?raw_json=1&limit=500"
+        )
+        try:
+            raw = http_client.request(comments_url)
+            payload = json.loads(raw.decode("utf-8", errors="replace"))
+            links = self._extract_comment_links(payload)
+        except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+            log.info(f"reddit comments failed post={post_id} err={exc}")
+            return
+
+        try:
+            links_path = self._links_file_path(
+                output_dir=output_dir,
+                subreddit=subreddit,
+                folder=folder,
+                path_mode=path_mode,
+                scan_date=scan_date,
+            )
+            added = self._append_unique_links(links_path, links)
+        except OSError as exc:
+            log.info(f"reddit links write failed post={post_id} err={exc}")
+            return
+
+        log.info(
+            f"reddit links post={post_id} found={len(links)} added={added} "
+            f"path={links_path}"
+        )
+
+    @classmethod
+    def _extract_comment_links(cls, payload: Any) -> list[str]:
+        if not isinstance(payload, list) or len(payload) < 2:
+            raise ValueError("Expected Reddit post and comments listings")
+
+        comments_listing = payload[1]
+        if not isinstance(comments_listing, dict):
+            raise ValueError("Expected Reddit comments listing")
+
+        children = ((comments_listing.get("data") or {}).get("children") or [])
+        if not isinstance(children, list):
+            raise ValueError("Expected Reddit comment children")
+
+        links: list[str] = []
+        seen: set[str] = set()
+        stack = list(reversed(children))
+        while stack:
+            node = stack.pop()
+            if not isinstance(node, dict) or node.get("kind") != "t1":
+                continue
+            data = node.get("data") or {}
+            if not isinstance(data, dict):
+                continue
+
+            for link in cls._extract_links_from_text(
+                body=str(data.get("body") or ""),
+                body_html=str(data.get("body_html") or ""),
+            ):
+                if link not in seen:
+                    seen.add(link)
+                    links.append(link)
+
+            replies = data.get("replies")
+            if isinstance(replies, dict):
+                reply_children = ((replies.get("data") or {}).get("children") or [])
+                if isinstance(reply_children, list):
+                    stack.extend(reversed(reply_children))
+
+        return links
+
+    @classmethod
+    def _extract_links_from_text(cls, *, body: str, body_html: str) -> list[str]:
+        candidates: list[str] = []
+        if body_html:
+            parser = _HrefParser()
+            parser.feed(body_html)
+            candidates.extend(parser.links)
+        candidates.extend(match.group(0) for match in _HTTP_URL_RE.finditer(body))
+
+        links: list[str] = []
+        seen: set[str] = set()
+        for candidate in candidates:
+            link = cls._normalize_comment_link(candidate)
+            if link and link not in seen:
+                seen.add(link)
+                links.append(link)
+        return links
+
+    @staticmethod
+    def _normalize_comment_link(url: str) -> str:
+        link = unescape(str(url or "")).strip()
+        link = link.rstrip(".,;:!?)]}'\"")
+        if not link or any(char in link for char in "\r\n\t"):
+            return ""
+        parsed = urlparse(link)
+        if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+            return ""
+        return link
+
+    @staticmethod
+    def _links_file_path(
+        *,
+        output_dir: Path,
+        subreddit: str,
+        folder: str,
+        path_mode: str,
+        scan_date: str,
+    ) -> Path:
+        output_root = output_dir.resolve()
+        if path_mode == "nested":
+            relative = (
+                Path("reddit.com")
+                / "r"
+                / sanitize_path_part(subreddit, max_len=80)
+                / sanitize_path_part(folder, max_len=180)
+                / "links.txt"
+            )
+        else:
+            relative = (
+                Path("reddit.com")
+                / sanitize_path_part(scan_date or "unknown-date", max_len=32)
+                / "links.txt"
+            )
+
+        path = (output_root / relative).resolve()
+        try:
+            path.relative_to(output_root)
+        except ValueError as exc:
+            raise OSError("Reddit links path escapes output directory") from exc
+        return path
+
+    @classmethod
+    def _append_unique_links(cls, path: Path, links: list[str]) -> int:
+        if not links:
+            return 0
+
+        with cls._links_file_lock:
+            existing_text = ""
+            if path.exists():
+                existing_text = path.read_text(encoding="utf-8")
+            existing = {
+                line.strip()
+                for line in existing_text.splitlines()
+                if line.strip()
+            }
+            new_links: list[str] = []
+            known = set(existing)
+            for link in links:
+                if link not in known:
+                    known.add(link)
+                    new_links.append(link)
+            if not new_links:
+                return 0
+
+            path.parent.mkdir(parents=True, exist_ok=True)
+            prefix = ""
+            if existing_text and not existing_text.endswith(("\n", "\r")):
+                prefix = "\n"
+            with path.open("a", encoding="utf-8", newline="\n") as handle:
+                handle.write(prefix + "\n".join(new_links) + "\n")
+            return len(new_links)
 
     def _extract_media_urls(
         self,
