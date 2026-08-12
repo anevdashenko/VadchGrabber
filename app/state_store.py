@@ -4,17 +4,16 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import tempfile
 import threading
 from pathlib import Path
 from typing import Any, Callable
 
+from app.state_migrations import empty_state, migrate_state
 
-DEFAULT_STATE: dict[str, Any] = {
-    "entry_points": [],
-    "downloads": {},
-    "jobs": {},
-}
+
+DEFAULT_STATE: dict[str, Any] = empty_state()
 
 
 class StateStore:
@@ -35,29 +34,20 @@ class StateStore:
             if not self.path.is_file():
                 self.path.parent.mkdir(parents=True, exist_ok=True)
                 self._write(DEFAULT_STATE)
+                return dict(DEFAULT_STATE)
 
             with self.path.open("r", encoding="utf-8") as fh:
                 data = json.load(fh)
 
-            if not isinstance(data, dict):
-                raise ValueError("state.json must contain a JSON object")
-
-            if not isinstance(data.get("entry_points"), list):
-                data["entry_points"] = []
-            if not isinstance(data.get("downloads"), dict):
-                data["downloads"] = {}
-            if not isinstance(data.get("jobs"), dict):
-                data["jobs"] = {}
-
-            return data
+            migrated, changed = migrate_state(data)
+            if changed:
+                self._backup_before_migration()
+                self._write(migrated)
+            return migrated
 
     def save(self, data: dict[str, Any]) -> None:
         with self._lock:
-            normalized = {
-                "entry_points": list(data.get("entry_points") or []),
-                "downloads": dict(data.get("downloads") or {}),
-                "jobs": dict(data.get("jobs") or {}),
-            }
+            normalized, _ = migrate_state(data)
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self._write(normalized)
 
@@ -83,6 +73,29 @@ class StateStore:
 
         self.update(mutator)
         return entry
+
+    def update_entry_point(
+        self,
+        entry_id: str,
+        fields: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        allowed = ("url", "lookback_hours", "path_mode")
+        updates = {key: fields[key] for key in allowed if key in fields}
+        if not updates:
+            return self.get_entry_point(entry_id)
+
+        found: dict[str, Any] = {"entry": None}
+
+        def mutator(state: dict[str, Any]) -> None:
+            for item in state["entry_points"]:
+                if item.get("id") != entry_id:
+                    continue
+                item.update(updates)
+                found["entry"] = dict(item)
+                break
+
+        self.update(mutator)
+        return found["entry"]
 
     def delete_entry_point(self, entry_id: str) -> bool:
         deleted = {"ok": False}
@@ -117,6 +130,12 @@ class StateStore:
 
     def list_jobs(self) -> dict[str, Any]:
         return dict(self.load()["jobs"])
+
+    def _backup_before_migration(self) -> None:
+        if not self.path.is_file():
+            return
+        backup = self.path.with_suffix(self.path.suffix + ".bak")
+        shutil.copy2(self.path, backup)
 
     def _write(self, data: dict[str, Any]) -> None:
         payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"

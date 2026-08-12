@@ -5,6 +5,8 @@
   const cancelBtn = document.getElementById("cancel-btn");
   const dialog = document.getElementById("add-dialog");
   const form = document.getElementById("add-form");
+  const dialogTitle = document.getElementById("entry-dialog-title");
+  const dialogDesc = document.getElementById("entry-dialog-desc");
   const urlInput = document.getElementById("url-input");
   const lookbackInput = document.getElementById("lookback-input");
   const pathModeInput = document.getElementById("path-mode-input");
@@ -29,6 +31,10 @@
     max_lookback_hours: 8760,
   };
 
+  /** @type {string | null} */
+  let editingEntryId = null;
+  /** @type {Record<string, any>} */
+  const entriesById = {};
   /** @type {Record<string, string>} */
   const pollingJobs = {};
   /** @type {Record<string, any>} */
@@ -115,6 +121,9 @@
   function renderEntries(entries) {
     entryList.innerHTML = "";
     countLabel.textContent = String(entries.length);
+    for (const key of Object.keys(entriesById)) {
+      delete entriesById[key];
+    }
 
     if (!entries.length) {
       emptyState.classList.remove("hidden");
@@ -124,6 +133,7 @@
     emptyState.classList.add("hidden");
 
     for (const entry of entries) {
+      entriesById[entry.id] = entry;
       const item = document.createElement("li");
       item.className = "entry-item";
       item.dataset.entryId = entry.id;
@@ -169,13 +179,19 @@
       updateBtn.disabled = Boolean(running);
       updateBtn.addEventListener("click", () => startUpdate(entry.id, updateBtn));
 
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn btn-ghost";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => openEditDialog(entry.id));
+
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
       removeBtn.className = "btn btn-danger";
       removeBtn.textContent = "Delete";
       removeBtn.addEventListener("click", () => deleteEntry(entry.id));
 
-      actions.append(updateBtn, removeBtn);
+      actions.append(updateBtn, editBtn, removeBtn);
       item.append(info, actions);
       entryList.append(item);
 
@@ -263,7 +279,20 @@
 
   function closeDialog() {
     showFormError("");
+    editingEntryId = null;
     dialog.close();
+  }
+
+  function setDialogMode(mode) {
+    if (mode === "edit") {
+      dialogTitle.textContent = "Редактировать входную точку";
+      dialogDesc.textContent =
+        "Измените URL, интервал lookback или путь сохранения.";
+    } else {
+      dialogTitle.textContent = "Добавить входную точку";
+      dialogDesc.textContent =
+        "Укажите URL и интервал lookback от текущего времени (в часах).";
+    }
   }
 
   async function deleteEntry(id) {
@@ -278,6 +307,7 @@
       });
       delete jobByEntry[id];
       delete pollingJobs[id];
+      delete entriesById[id];
       await loadEntries();
     } catch (err) {
       showBanner(err.message || "Не удалось удалить");
@@ -377,11 +407,32 @@
 
   function openDialog() {
     showFormError("");
+    editingEntryId = null;
+    setDialogMode("add");
     form.reset();
     lookbackInput.value = String(config.default_lookback_hours);
     lookbackInput.min = String(config.min_lookback_hours);
     lookbackInput.max = String(config.max_lookback_hours);
     pathModeInput.value = "nested";
+    dialog.showModal();
+    urlInput.focus();
+  }
+
+  function openEditDialog(entryId) {
+    const entry = entriesById[entryId];
+    if (!entry) {
+      showBanner("Входная точка не найдена");
+      return;
+    }
+
+    showFormError("");
+    editingEntryId = entryId;
+    setDialogMode("edit");
+    lookbackInput.min = String(config.min_lookback_hours);
+    lookbackInput.max = String(config.max_lookback_hours);
+    urlInput.value = entry.url || "";
+    lookbackInput.value = String(entry.lookback_hours ?? config.default_lookback_hours);
+    pathModeInput.value = entry.path_mode || "nested";
     dialog.showModal();
     urlInput.focus();
   }
@@ -407,6 +458,7 @@
   // Escape closes dialogs (backdrop click still ignored).
   dialog.addEventListener("cancel", () => {
     showFormError("");
+    editingEntryId = null;
   });
   settingsDialog.addEventListener("cancel", () => {
     showSettingsError("");
@@ -475,15 +527,24 @@
     const saveBtn = document.getElementById("save-btn");
     saveBtn.disabled = true;
 
+    const payload = {
+      url,
+      lookback_hours: lookbackHours,
+      path_mode: pathMode,
+    };
+
     try {
-      await api("/api/entry-points", {
-        method: "POST",
-        body: JSON.stringify({
-          url,
-          lookback_hours: lookbackHours,
-          path_mode: pathMode,
-        }),
-      });
+      if (editingEntryId) {
+        await api(`/api/entry-points/${encodeURIComponent(editingEntryId)}`, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await api("/api/entry-points", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+      }
       closeDialog();
       await loadEntries();
     } catch (err) {

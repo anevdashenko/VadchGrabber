@@ -22,6 +22,21 @@ from app.state_store import StateStore
 from app.update_service import UpdateService
 
 
+def _parse_entry_fields(
+    payload: dict[str, Any],
+    *,
+    config: dict[str, Any],
+) -> dict[str, Any]:
+    return {
+        "url": normalize_entry_url(payload.get("url", "")),
+        "lookback_hours": validate_lookback_hours(
+            payload.get("lookback_hours", config["default_lookback_hours"]),
+            min_hours=config["min_lookback_hours"],
+            max_hours=config["max_lookback_hours"],
+        ),
+        "path_mode": validate_path_mode(payload.get("path_mode", "nested")),
+    }
+
 def create_handler(
     *,
     static_dir: Path,
@@ -89,21 +104,11 @@ def create_handler(
             if path == "/api/entry-points":
                 try:
                     payload = self._read_json()
-                    url = normalize_entry_url(payload.get("url", ""))
-                    lookback_hours = validate_lookback_hours(
-                        payload.get(
-                            "lookback_hours", config["default_lookback_hours"]
-                        ),
-                        min_hours=config["min_lookback_hours"],
-                        max_hours=config["max_lookback_hours"],
-                    )
-                    path_mode = validate_path_mode(
-                        payload.get("path_mode", "nested")
-                    )
+                    fields = _parse_entry_fields(payload, config=config)
                     entry = create_entry_point(
-                        url,
-                        lookback_hours,
-                        path_mode=path_mode,
+                        fields["url"],
+                        fields["lookback_hours"],
+                        path_mode=fields["path_mode"],
                     )
                     store.add_entry_point(entry)
                     self._send_json(HTTPStatus.CREATED, entry)
@@ -143,7 +148,31 @@ def create_handler(
 
         def do_PUT(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
-            if parsed.path != "/api/config":
+            path = parsed.path
+
+            entry_prefix = "/api/entry-points/"
+            if path.startswith(entry_prefix):
+                entry_id = unquote(path[len(entry_prefix) :]).strip("/")
+                if not entry_id or "/" in entry_id:
+                    self._send_error_json(HTTPStatus.BAD_REQUEST, "Invalid entry id")
+                    return
+                try:
+                    payload = self._read_json()
+                    fields = _parse_entry_fields(payload, config=config)
+                    updated = store.update_entry_point(entry_id, fields)
+                    if updated is None:
+                        self._send_error_json(
+                            HTTPStatus.NOT_FOUND, "Entry point not found"
+                        )
+                        return
+                    self._send_json(HTTPStatus.OK, updated)
+                except ValueError as exc:
+                    self._send_error_json(HTTPStatus.BAD_REQUEST, str(exc))
+                except json.JSONDecodeError:
+                    self._send_error_json(HTTPStatus.BAD_REQUEST, "Invalid JSON body")
+                return
+
+            if path != "/api/config":
                 self._send_error_json(HTTPStatus.NOT_FOUND, "Not found")
                 return
             try:

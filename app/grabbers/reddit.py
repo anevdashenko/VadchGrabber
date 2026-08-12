@@ -14,6 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlparse, urlencode
 from uuid import uuid4
 
+from app.delay import sleep_ms
 from app.download_manager import DownloadItem, DownloadManager
 from app.grabbers.base import is_media_filename
 from app.http_client import HttpClient
@@ -592,5 +593,4 @@ class RedditGrabber:
 
     @staticmethod
     def _sleep(delay_ms: int) -> None:
-        if delay_ms > 0:
-            time.sleep(delay_ms / 1000.0)
+        sleep_ms(delay_ms)

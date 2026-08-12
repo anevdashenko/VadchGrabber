@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import os
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
 
+from app.delay import sleep_ms
 from app.http_client import HttpClient
 from app.jobs import JobStore
 from app.models import download_key, utc_now_iso
@@ -114,7 +114,7 @@ class DownloadManager:
         if delay_ms <= 0:
             return
         with self._rate_lock:
-            time.sleep(delay_ms / 1000.0)
+            sleep_ms(delay_ms)
 
     def _download_one(self, item: DownloadItem) -> None:
         key = item.key
