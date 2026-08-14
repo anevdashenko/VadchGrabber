@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+import threading
 from http.cookiejar import Cookie, CookieJar, MozillaCookieJar
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 from urllib.request import HTTPCookieProcessor, Request, build_opener
+
+from app.delay import sleep_ms
 
 
 class HttpClient:
@@ -16,12 +19,16 @@ class HttpClient:
         *,
         user_agent: str,
         timeout_sec: int,
+        request_delay_ms: int = 0,
         cookie_jar: CookieJar | None = None,
     ) -> None:
         self.user_agent = user_agent
         self.timeout_sec = timeout_sec
+        self._request_delay_ms = max(0, int(request_delay_ms))
         self.cookie_jar = cookie_jar or CookieJar()
         self._opener = build_opener(HTTPCookieProcessor(self.cookie_jar))
+        self._request_lock = threading.Lock()
+        self._has_requested = False
 
     def request(
         self,
@@ -30,12 +37,20 @@ class HttpClient:
         method: str = "GET",
         headers: dict[str, str] | None = None,
     ) -> bytes:
-        merged = {"User-Agent": self.user_agent}
-        if headers:
-            merged.update(headers)
-        request = Request(url, headers=merged, method=method)
-        with self._opener.open(request, timeout=self.timeout_sec) as response:
-            return response.read()
+        # The opener and cookie jar are shared by grabbers and the download
+        # queue. Keep the complete HTTP operation behind one lock so requests
+        # cannot overlap and trigger remote rate limits.
+        with self._request_lock:
+            if self._has_requested:
+                sleep_ms(self._request_delay_ms)
+            self._has_requested = True
+
+            merged = {"User-Agent": self.user_agent}
+            if headers:
+                merged.update(headers)
+            request = Request(url, headers=merged, method=method)
+            with self._opener.open(request, timeout=self.timeout_sec) as response:
+                return response.read()
 
     def get_json(
         self,
@@ -50,7 +65,12 @@ class HttpClient:
         return data
 
     def set_user_agent(self, user_agent: str) -> None:
-        self.user_agent = str(user_agent)
+        with self._request_lock:
+            self.user_agent = str(user_agent)
+
+    def set_request_delay_ms(self, delay_ms: int) -> None:
+        with self._request_lock:
+            self._request_delay_ms = max(0, int(delay_ms))
 
 
 def load_cookie_jar(path: Path | str | None) -> CookieJar:
@@ -88,6 +108,7 @@ def create_http_client(config: dict[str, Any], *, base_dir: Path) -> HttpClient:
     return HttpClient(
         user_agent=str(config["http_user_agent"]),
         timeout_sec=int(config["http_timeout_sec"]),
+        request_delay_ms=int(config["request_delay_ms"]),
         cookie_jar=jar,
     )
 

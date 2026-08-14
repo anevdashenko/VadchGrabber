@@ -1,4 +1,4 @@
-"""Shared download queue with limited concurrency."""
+"""Shared single-worker download queue."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
 
-from app.delay import sleep_ms
 from app.http_client import HttpClient
 from app.jobs import JobStore
 from app.models import download_key, utc_now_iso
@@ -39,25 +38,18 @@ class DownloadManager:
         store: StateStore,
         jobs: JobStore,
         output_dir: Path,
-        workers: int,
         http_client: HttpClient,
-        download_delay_ms: int = 0,
     ) -> None:
         self._store = store
         self._jobs = jobs
         self._output_dir = Path(output_dir)
         self._http = http_client
-        self._download_delay_ms = max(0, int(download_delay_ms))
         self._executor = ThreadPoolExecutor(
-            max_workers=max(1, int(workers)),
+            max_workers=1,
             thread_name_prefix="dl",
         )
         self._lock = threading.RLock()
         self._inflight_keys: set[str] = set()
-        self._rate_lock = threading.Lock()
-
-    def set_download_delay_ms(self, delay_ms: int) -> None:
-        self._download_delay_ms = max(0, int(delay_ms))
 
     def is_done_or_exists(self, item: DownloadItem) -> bool:
         key = item.key or download_key(
@@ -109,13 +101,6 @@ class DownloadManager:
     def shutdown(self) -> None:
         self._executor.shutdown(wait=False, cancel_futures=True)
 
-    def _wait_download_delay(self) -> None:
-        delay_ms = self._download_delay_ms
-        if delay_ms <= 0:
-            return
-        with self._rate_lock:
-            sleep_ms(delay_ms)
-
     def _download_one(self, item: DownloadItem) -> None:
         key = item.key
         dest = self._output_dir / item.dest_path
@@ -123,7 +108,6 @@ class DownloadManager:
 
         try:
             dest.parent.mkdir(parents=True, exist_ok=True)
-            self._wait_download_delay()
             data = self._http.request(item.source_url)
 
             with open(tmp_path, "wb") as fh:

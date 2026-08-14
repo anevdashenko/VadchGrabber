@@ -51,9 +51,7 @@ def main() -> int:
         store=store,
         jobs=jobs,
         output_dir=output_dir,
-        workers=int(config["download_workers"]),
         http_client=http_client,
-        download_delay_ms=int(config["download_delay_ms"]),
     )
     registry = GrabberRegistry()
     update_service = UpdateService(
@@ -68,7 +66,6 @@ def main() -> int:
         config=config,
         config_path=config_path,
         http_client=http_client,
-        download_manager=download_manager,
     )
 
     host = str(config["host"])

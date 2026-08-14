@@ -89,7 +89,7 @@
     <form method="dialog" id="settings-form" class="dialog-form">
       <header class="dialog-header">
         <h2>Settings</h2>
-        <p class="muted">Сохраняется в config.json. User-Agent и задержки для граббера/скачивателя.</p>
+        <p class="muted">Сохраняется в config.json. Все HTTP-запросы используют общую задержку.</p>
       </header>
 
       <label class="field">
@@ -101,13 +101,8 @@
       </label>
 
       <label class="field">
-        <span>Grabber delay (ms)</span>
+        <span>Request delay (ms)</span>
         <input type="number" id="grabber-delay-input" name="request_delay_ms" min="0" step="1" required>
-      </label>
-
-      <label class="field">
-        <span>Download delay (ms)</span>
-        <input type="number" id="download-delay-input" name="download_delay_ms" min="0" step="1" required>
       </label>
 
       <p id="settings-error" class="form-error hidden" role="alert"></p>

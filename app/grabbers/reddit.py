@@ -14,7 +14,6 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlparse, urlencode
 from uuid import uuid4
 
-from app.delay import sleep_ms
 from app.download_manager import DownloadItem, DownloadManager
 from app.grabbers.base import is_media_filename
 from app.http_client import HttpClient
@@ -85,7 +84,6 @@ class RedditGrabber:
         log = config.get("scan_logger") or NullScanLogger()
 
         lookback_hours = int(entry_point["lookback_hours"])
-        delay_ms = int(config["request_delay_ms"])
         extensions = list(config["media_extensions"])
         cutoff = int(time.time()) - lookback_hours * 3600
 
@@ -144,7 +142,6 @@ class RedditGrabber:
             after = data.get("after")
             if stop or not after:
                 break
-            self._sleep(delay_ms)
 
         log.info(f"reddit scan end r/{subreddit}")
 
@@ -591,6 +588,3 @@ class RedditGrabber:
                 name = f"{name}.jpg"
         return sanitize_path_part(name, max_len=120)
 
-    @staticmethod
-    def _sleep(delay_ms: int) -> None:
-        sleep_ms(delay_ms)

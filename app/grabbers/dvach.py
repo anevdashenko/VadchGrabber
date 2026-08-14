@@ -11,7 +11,6 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlparse
 from uuid import uuid4
 
-from app.delay import sleep_ms
 from app.download_manager import DownloadItem, DownloadManager
 from app.grabbers.base import is_media_filename
 from app.http_client import HttpClient
@@ -50,7 +49,6 @@ class DvachGrabber:
     ) -> None:
         url = entry_point["url"]
         lookback_hours = int(entry_point["lookback_hours"])
-        delay_ms = int(config["request_delay_ms"])
         extensions = list(config["media_extensions"])
         cutoff = int(time.time()) - lookback_hours * 3600
         http_client = config.get("http_client")
@@ -73,7 +71,6 @@ class DvachGrabber:
                 ts = int(thread.get("lasthit") or thread.get("timestamp") or 0)
                 if ts >= cutoff:
                     thread_ids.append(int(thread["num"]))
-            self._sleep(delay_ms)
 
         jobs.update(job_id, message=f"Scanning {len(thread_ids)} thread(s)")
 
@@ -85,7 +82,6 @@ class DvachGrabber:
             except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
                 jobs.bump(job_id, failed=1)
                 jobs.update(job_id, message=f"Thread {thread_id} failed: {exc}")
-                self._sleep(delay_ms)
                 continue
 
             posts = []
@@ -152,8 +148,6 @@ class DvachGrabber:
                         f"src={source_url} dest={dest_path}"
                     )
 
-            self._sleep(delay_ms)
-
         log.info(f"dvach scan end board={board}")
 
     def _parse_target(self, url: str) -> tuple[str, int | None]:
@@ -186,6 +180,3 @@ class DvachGrabber:
         text = _TAG_RE.sub(" ", unescape(value or ""))
         return re.sub(r"\s+", " ", text).strip()
 
-    @staticmethod
-    def _sleep(delay_ms: int) -> None:
-        sleep_ms(delay_ms)

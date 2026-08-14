@@ -19,11 +19,9 @@ REQUIRED_KEYS = (
     "min_lookback_hours",
     "max_lookback_hours",
     "open_browser",
-    "download_workers",
     "http_timeout_sec",
     "http_user_agent",
     "request_delay_ms",
-    "download_delay_ms",
     "media_extensions",
     "cookies_path",
     "log_path",
@@ -32,7 +30,6 @@ REQUIRED_KEYS = (
 EDITABLE_SETTINGS_KEYS = (
     "http_user_agent",
     "request_delay_ms",
-    "download_delay_ms",
 )
 
 
@@ -100,12 +97,6 @@ def validate_settings_update(payload: dict[str, Any]) -> dict[str, Any]:
         updates["request_delay_ms"] = _non_negative_int(
             payload.get("request_delay_ms"),
             field="request_delay_ms",
-        )
-
-    if "download_delay_ms" in payload:
-        updates["download_delay_ms"] = _non_negative_int(
-            payload.get("download_delay_ms"),
-            field="download_delay_ms",
         )
 
     if not updates:

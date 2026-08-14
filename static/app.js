@@ -22,7 +22,6 @@
   const uaInput = document.getElementById("ua-input");
   const useBrowserUaBtn = document.getElementById("use-browser-ua-btn");
   const grabberDelayInput = document.getElementById("grabber-delay-input");
-  const downloadDelayInput = document.getElementById("download-delay-input");
   const settingsSaveBtn = document.getElementById("settings-save-btn");
 
   let config = {
@@ -251,7 +250,6 @@
   function fillSettingsForm() {
     uaInput.value = config.http_user_agent || "";
     grabberDelayInput.value = String(config.request_delay_ms ?? 0);
-    downloadDelayInput.value = String(config.download_delay_ms ?? 0);
   }
 
   function showSettingsError(message) {
@@ -471,21 +469,15 @@
 
     const userAgent = uaInput.value.trim();
     const grabberDelay = Number(grabberDelayInput.value);
-    const downloadDelay = Number(downloadDelayInput.value);
 
     if (!userAgent) {
       showSettingsError("Укажите User-Agent");
       return;
     }
     if (!Number.isInteger(grabberDelay) || grabberDelay < 0) {
-      showSettingsError("Grabber delay должен быть целым числом >= 0");
+      showSettingsError("Request delay должен быть целым числом >= 0");
       return;
     }
-    if (!Number.isInteger(downloadDelay) || downloadDelay < 0) {
-      showSettingsError("Download delay должен быть целым числом >= 0");
-      return;
-    }
-
     settingsSaveBtn.disabled = true;
     try {
       config = await api("/api/config", {
@@ -493,7 +485,6 @@
         body: JSON.stringify({
           http_user_agent: userAgent,
           request_delay_ms: grabberDelay,
-          download_delay_ms: downloadDelay,
         }),
       });
       fillSettingsForm();

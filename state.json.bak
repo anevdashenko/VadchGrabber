@@ -1,0 +1,489 @@
+{
+  "entry_points": [
+    {
+      "id": "3d800d0c-31ef-4d8a-ad37-fe2bc3dfbeab",
+      "url": "https://old.reddit.com/r/nsfwcosplay/",
+      "lookback_hours": 2,
+      "path_mode": "flat_by_scan_date",
+      "created_at": "2026-08-12T17:56:05+00:00"
+    }
+  ],
+  "downloads": {
+    "sha1:b740b076a8a7af490f5b5955d95e47af62065b0c": {
+      "source_url": "https://preview.redd.it/kj7lsehr8yih1.jpg?width=1536&format=pjpg&auto=webp&s=8017d750b6c59eead4673d0424f19b2fe7bfe6f5",
+      "dest_path": "reddit.com/2026-08-12/1vmeu1b_kj7lsehr8yih1.jpg",
+      "status": "done",
+      "bytes": 201875,
+      "updated_at": "2026-08-12T14:15:06+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmeu1b",
+        "title": "Nico Robin [One Piece] ♡ by me (spicyeriroll)"
+      }
+    },
+    "sha1:54b2cd5e0e95640c73a94b2a3823112ee0772af9": {
+      "source_url": "https://preview.redd.it/h42umdhr8yih1.jpg?width=1536&format=pjpg&auto=webp&s=8024ede33259c88d870a052fd0d0ab03068ed13c",
+      "dest_path": "reddit.com/2026-08-12/1vmeu1b_h42umdhr8yih1.jpg",
+      "status": "done",
+      "bytes": 251563,
+      "updated_at": "2026-08-12T14:15:06+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmeu1b",
+        "title": "Nico Robin [One Piece] ♡ by me (spicyeriroll)"
+      }
+    },
+    "sha1:d68f4c32ec45e41eb11eb83d7c1064d40791cae7": {
+      "source_url": "https://preview.redd.it/ccn51ehr8yih1.jpg?width=1536&format=pjpg&auto=webp&s=0715c2e59c7532d21567defb9ea64f83c6c6bc18",
+      "dest_path": "reddit.com/2026-08-12/1vmeu1b_ccn51ehr8yih1.jpg",
+      "status": "done",
+      "bytes": 236467,
+      "updated_at": "2026-08-12T14:15:07+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmeu1b",
+        "title": "Nico Robin [One Piece] ♡ by me (spicyeriroll)"
+      }
+    },
+    "sha1:267ab1337a06204684654495859cda7074825c6b": {
+      "source_url": "https://preview.redd.it/f513l6589yih1.jpg?width=1536&format=pjpg&auto=webp&s=e67a07c279a562a4eb5e41207f12bd4a5f0f8abd",
+      "dest_path": "reddit.com/2026-08-12/1vmeu1b_f513l6589yih1.jpg",
+      "status": "done",
+      "bytes": 303777,
+      "updated_at": "2026-08-12T14:15:07+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmeu1b",
+        "title": "Nico Robin [One Piece] ♡ by me (spicyeriroll)"
+      }
+    },
+    "sha1:9b5f22ebad47b384f9146673c8b3951aae1ae6d3": {
+      "source_url": "https://preview.redd.it/pii8kihr8yih1.jpg?width=1536&format=pjpg&auto=webp&s=19d8d2f2a22ff0b615f309f9d81a6a4240154ee1",
+      "dest_path": "reddit.com/2026-08-12/1vmeu1b_pii8kihr8yih1.jpg",
+      "status": "done",
+      "bytes": 310955,
+      "updated_at": "2026-08-12T14:15:08+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmeu1b",
+        "title": "Nico Robin [One Piece] ♡ by me (spicyeriroll)"
+      }
+    },
+    "sha1:2cda67c72cf4b838444c51a1b68e982a800a6cd3": {
+      "source_url": "https://preview.redd.it/2rqoffhr8yih1.jpg?width=1536&format=pjpg&auto=webp&s=c67c4e40425a9f8c6b2f8f233ea96668c9d6239f",
+      "dest_path": "reddit.com/2026-08-12/1vmeu1b_2rqoffhr8yih1.jpg",
+      "status": "done",
+      "bytes": 298598,
+      "updated_at": "2026-08-12T14:15:08+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmeu1b",
+        "title": "Nico Robin [One Piece] ♡ by me (spicyeriroll)"
+      }
+    },
+    "sha1:be27803dd04c78e32588cd5b05d238358afd3616": {
+      "source_url": "https://preview.redd.it/w2wq2ehr8yih1.jpg?width=1536&format=pjpg&auto=webp&s=208484e4ac7b5d356d01e00b3def108ece7ca2f9",
+      "dest_path": "reddit.com/2026-08-12/1vmeu1b_w2wq2ehr8yih1.jpg",
+      "status": "done",
+      "bytes": 198901,
+      "updated_at": "2026-08-12T14:15:09+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmeu1b",
+        "title": "Nico Robin [One Piece] ♡ by me (spicyeriroll)"
+      }
+    },
+    "sha1:e8f1360c884ba021372eb3c66954a14d75ebecc9": {
+      "source_url": "https://preview.redd.it/ubirmmv94yih1.jpg?width=853&format=pjpg&auto=webp&s=3cd54eb52e1984e7b2893bcb93a78363feb1c576",
+      "dest_path": "reddit.com/2026-08-12/1vme4xi_ubirmmv94yih1.jpg",
+      "status": "done",
+      "bytes": 152925,
+      "updated_at": "2026-08-12T14:15:09+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vme4xi",
+        "title": "Motoko Kusanagi [Ghost in the Shell] by (HellyValentine)"
+      }
+    },
+    "sha1:8690d0abdeddd5c0a01f773fcc1c4d18afa6672e": {
+      "source_url": "https://preview.redd.it/q7ewhuv94yih1.jpg?width=853&format=pjpg&auto=webp&s=f410cf19ad55e03df01e9d56a7fbc7b5a54bde6c",
+      "dest_path": "reddit.com/2026-08-12/1vme4xi_q7ewhuv94yih1.jpg",
+      "status": "done",
+      "bytes": 163127,
+      "updated_at": "2026-08-12T14:15:10+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vme4xi",
+        "title": "Motoko Kusanagi [Ghost in the Shell] by (HellyValentine)"
+      }
+    },
+    "sha1:b306eeb5dd2e6ea6d3be6046711816cbc9cb1e9f": {
+      "source_url": "https://preview.redd.it/wdadwhv94yih1.jpg?width=853&format=pjpg&auto=webp&s=9c498ffcd05d4eecdfaa1c5e89f7763eec050341",
+      "dest_path": "reddit.com/2026-08-12/1vme4xi_wdadwhv94yih1.jpg",
+      "status": "done",
+      "bytes": 162190,
+      "updated_at": "2026-08-12T14:15:10+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vme4xi",
+        "title": "Motoko Kusanagi [Ghost in the Shell] by (HellyValentine)"
+      }
+    },
+    "sha1:2490eeb0e5d7b202d058c00cd99e4a9f5e2c0553": {
+      "source_url": "https://preview.redd.it/vegtf9wp3yih1.jpg?width=1490&format=pjpg&auto=webp&s=fb0bf87410ef9b6513c8a59597d64a63363df72f",
+      "dest_path": "reddit.com/2026-08-12/1vme2cr_vegtf9wp3yih1.jpg",
+      "status": "done",
+      "bytes": 277462,
+      "updated_at": "2026-08-12T14:15:11+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vme2cr",
+        "title": "Slaanesh and Comissar [Warhammer 40k] (Purple Bitch and Octokuro)"
+      }
+    },
+    "sha1:56b6018ddacd2eff0170627e177339869e4ddc41": {
+      "source_url": "https://preview.redd.it/xoyxttop3yih1.jpg?width=1908&format=pjpg&auto=webp&s=0d39c7ec3bb6aae056b5da2a4185374cc6e4eb7e",
+      "dest_path": "reddit.com/2026-08-12/1vme2cr_xoyxttop3yih1.jpg",
+      "status": "done",
+      "bytes": 287360,
+      "updated_at": "2026-08-12T14:15:11+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vme2cr",
+        "title": "Slaanesh and Comissar [Warhammer 40k] (Purple Bitch and Octokuro)"
+      }
+    },
+    "sha1:ff11c316e3f77155ceb2cff11fa3e232b3cac440": {
+      "source_url": "https://preview.redd.it/pww28f1q3yih1.jpg?width=1268&format=pjpg&auto=webp&s=29174e61f5d85c65126a1466d67baa7c2c36c2c1",
+      "dest_path": "reddit.com/2026-08-12/1vme2cr_pww28f1q3yih1.jpg",
+      "status": "done",
+      "bytes": 140934,
+      "updated_at": "2026-08-12T14:15:12+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vme2cr",
+        "title": "Slaanesh and Comissar [Warhammer 40k] (Purple Bitch and Octokuro)"
+      }
+    },
+    "sha1:aeb70cb99913dfb052b69053564613a826067cbc": {
+      "source_url": "https://preview.redd.it/eexx9msvexih1.jpeg?auto=webp&s=bfdb3fb39ac2065fecdaef91f5d84a8e9252b145",
+      "dest_path": "reddit.com/2026-08-12/1vmd394_eexx9msvexih1.jpeg",
+      "status": "done",
+      "bytes": 513193,
+      "updated_at": "2026-08-12T14:15:12+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmd394",
+        "title": "Sherlock Holmes by Caylinlive"
+      }
+    },
+    "sha1:4261b15c3762605d3b0d13a6a3b0da4b5bb274dc": {
+      "source_url": "https://i.redd.it/eexx9msvexih1.jpeg",
+      "dest_path": "reddit.com/2026-08-12/1vmd394_eexx9msvexih1.jpeg",
+      "status": "done",
+      "bytes": 513193,
+      "updated_at": "2026-08-12T14:15:13+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmd394",
+        "title": "Sherlock Holmes by Caylinlive"
+      }
+    },
+    "sha1:eb0b6e3e306787bea6e8d184752f1aef94c443ff": {
+      "source_url": "https://preview.redd.it/5xw2tll8vxih1.jpg?width=1365&format=pjpg&auto=webp&s=94490560d21fdea90a521ef83f4b6b02d5befe9f",
+      "dest_path": "reddit.com/2026-08-12/1vmcxgp_5xw2tll8vxih1.jpg",
+      "status": "done",
+      "bytes": 283329,
+      "updated_at": "2026-08-12T14:15:13+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmcxgp",
+        "title": "Power [Chainsaw Man] by me (flah-sg)"
+      }
+    },
+    "sha1:9a22446f6c93701b24405d463c5af4c7fe87fc72": {
+      "source_url": "https://preview.redd.it/8n1r2uo9vxih1.jpg?width=1365&format=pjpg&auto=webp&s=e6700c0eade3e23329cee6a029543cea47aa4269",
+      "dest_path": "reddit.com/2026-08-12/1vmcxgp_8n1r2uo9vxih1.jpg",
+      "status": "done",
+      "bytes": 239109,
+      "updated_at": "2026-08-12T14:15:14+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmcxgp",
+        "title": "Power [Chainsaw Man] by me (flah-sg)"
+      }
+    },
+    "sha1:fb0937a57abb6c5c4009f397d9c6a679b938dc41": {
+      "source_url": "https://preview.redd.it/inxctw69vxih1.jpg?width=1365&format=pjpg&auto=webp&s=9599e285534975305784a49eb007f9b897aa9911",
+      "dest_path": "reddit.com/2026-08-12/1vmcxgp_inxctw69vxih1.jpg",
+      "status": "done",
+      "bytes": 273639,
+      "updated_at": "2026-08-12T14:15:14+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmcxgp",
+        "title": "Power [Chainsaw Man] by me (flah-sg)"
+      }
+    },
+    "sha1:f2e093af406c168a7133a1e7667f90ec120e5239": {
+      "source_url": "https://preview.redd.it/m3q86342pxih1.jpg?width=1728&format=pjpg&auto=webp&s=a7cd19d3eb081b05e2b73efdf0bd4c62d03c7f17",
+      "dest_path": "reddit.com/2026-08-12/1vmc6gm_m3q86342pxih1.jpg",
+      "status": "done",
+      "bytes": 360124,
+      "updated_at": "2026-08-12T14:15:15+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmc6gm",
+        "title": "Furina [Genshin Impact] (Nekyro)"
+      }
+    },
+    "sha1:484e6b37b82c355e64b1378842711581e7e59123": {
+      "source_url": "https://preview.redd.it/gjmj7sj3pxih1.jpg?width=1728&format=pjpg&auto=webp&s=32a89c81533399c4b0e9733762329f99de2c6408",
+      "dest_path": "reddit.com/2026-08-12/1vmc6gm_gjmj7sj3pxih1.jpg",
+      "status": "done",
+      "bytes": 396921,
+      "updated_at": "2026-08-12T14:15:15+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmc6gm",
+        "title": "Furina [Genshin Impact] (Nekyro)"
+      }
+    },
+    "sha1:77143cbc9247c2154ed4748901c7ef8253446878": {
+      "source_url": "https://preview.redd.it/k9wbwrj3pxih1.jpg?width=1728&format=pjpg&auto=webp&s=5134f42a9ecdb57b048d7f5d1a25ddd02e9c06db",
+      "dest_path": "reddit.com/2026-08-12/1vmc6gm_k9wbwrj3pxih1.jpg",
+      "status": "done",
+      "bytes": 269121,
+      "updated_at": "2026-08-12T14:15:16+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmc6gm",
+        "title": "Furina [Genshin Impact] (Nekyro)"
+      }
+    },
+    "sha1:1b38c334b9ea34fec25b1c7518af4a88d9b85c58": {
+      "source_url": "https://preview.redd.it/yhiv3sj3pxih1.jpg?width=1728&format=pjpg&auto=webp&s=efdc159d5a3cb76040f4e593974747748bee1172",
+      "dest_path": "reddit.com/2026-08-12/1vmc6gm_yhiv3sj3pxih1.jpg",
+      "status": "done",
+      "bytes": 389748,
+      "updated_at": "2026-08-12T14:15:16+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmc6gm",
+        "title": "Furina [Genshin Impact] (Nekyro)"
+      }
+    },
+    "sha1:fffd57cee6bc61c7c22745ccec9c542e2dbb81e3": {
+      "source_url": "https://preview.redd.it/w6ffksj3pxih1.jpg?width=1728&format=pjpg&auto=webp&s=784e67e2edb68e54b559e0e3b63450a268906346",
+      "dest_path": "reddit.com/2026-08-12/1vmc6gm_w6ffksj3pxih1.jpg",
+      "status": "done",
+      "bytes": 325226,
+      "updated_at": "2026-08-12T14:15:17+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmc6gm",
+        "title": "Furina [Genshin Impact] (Nekyro)"
+      }
+    },
+    "sha1:66e489cf074fc61f03719dc38bc88c5fa28f701b": {
+      "source_url": "https://preview.redd.it/4qujdsj3pxih1.jpg?width=1728&format=pjpg&auto=webp&s=0ecb7c8423fc57700e9dcb05977f6ae6c3d798c7",
+      "dest_path": "reddit.com/2026-08-12/1vmc6gm_4qujdsj3pxih1.jpg",
+      "status": "done",
+      "bytes": 299801,
+      "updated_at": "2026-08-12T14:15:17+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmc6gm",
+        "title": "Furina [Genshin Impact] (Nekyro)"
+      }
+    },
+    "sha1:f9503233309d5cb3538b991c359b91bfe71d49aa": {
+      "source_url": "https://preview.redd.it/kk3z6sj3pxih1.jpg?width=1728&format=pjpg&auto=webp&s=a9ef6eb1bed035dab4d1491b277a812fa042f9df",
+      "dest_path": "reddit.com/2026-08-12/1vmc6gm_kk3z6sj3pxih1.jpg",
+      "status": "done",
+      "bytes": 1246449,
+      "updated_at": "2026-08-12T14:15:18+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmc6gm",
+        "title": "Furina [Genshin Impact] (Nekyro)"
+      }
+    },
+    "sha1:ca6afa288a7db98b3567593aa617ebe0fb14380c": {
+      "source_url": "https://preview.redd.it/fsll7qumnxih1.jpg?width=2381&format=pjpg&auto=webp&s=76d9397a1afddcf7563e409774a14e3dcda20a2f",
+      "dest_path": "reddit.com/2026-08-12/1vmbz3a_fsll7qumnxih1.jpg",
+      "status": "done",
+      "bytes": 657666,
+      "updated_at": "2026-08-12T14:15:19+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmbz3a",
+        "title": "Velma from Scooby Doo by amfytyan"
+      }
+    },
+    "sha1:67420cd756a0d0c5db3d4ab51207564ed43f1cb4": {
+      "source_url": "https://preview.redd.it/baq2gkuknxih1.jpg?width=3024&format=pjpg&auto=webp&s=a7c03841366beb5be56cd3854692c5e0de4cf899",
+      "dest_path": "reddit.com/2026-08-12/1vmbz3a_baq2gkuknxih1.jpg",
+      "status": "done",
+      "bytes": 649740,
+      "updated_at": "2026-08-12T14:15:19+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmbz3a",
+        "title": "Velma from Scooby Doo by amfytyan"
+      }
+    },
+    "sha1:433118cf3a371c43357edf185d4ee75c3b37ee35": {
+      "source_url": "https://preview.redd.it/hjsorydlnxih1.jpg?width=2265&format=pjpg&auto=webp&s=946f8770e8817cab47ec4d8580a308f26578442e",
+      "dest_path": "reddit.com/2026-08-12/1vmbz3a_hjsorydlnxih1.jpg",
+      "status": "done",
+      "bytes": 783603,
+      "updated_at": "2026-08-12T14:15:20+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmbz3a",
+        "title": "Velma from Scooby Doo by amfytyan"
+      }
+    },
+    "sha1:5c43ca5a5c3fa8c54d3dbb718c233da25d8a4cdf": {
+      "source_url": "https://preview.redd.it/huo86xjujxih1.jpg?width=3024&format=pjpg&auto=webp&s=6c82d4311703209630aa49480afff890dc1545e7",
+      "dest_path": "reddit.com/2026-08-12/1vmbls7_huo86xjujxih1.jpg",
+      "status": "done",
+      "bytes": 843453,
+      "updated_at": "2026-08-12T14:15:20+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmbls7",
+        "title": "Captain Nami [One Piece](Sweetie_Fox)"
+      }
+    },
+    "sha1:196a23c3dbd2aa28d08fdb6aa810440d3b475e46": {
+      "source_url": "https://preview.redd.it/5gnz9wjujxih1.jpg?width=3024&format=pjpg&auto=webp&s=0970fdaa19d1b8cab06ad3ee6868a95f7977af76",
+      "dest_path": "reddit.com/2026-08-12/1vmbls7_5gnz9wjujxih1.jpg",
+      "status": "done",
+      "bytes": 745062,
+      "updated_at": "2026-08-12T14:15:21+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmbls7",
+        "title": "Captain Nami [One Piece](Sweetie_Fox)"
+      }
+    },
+    "sha1:179d4cc084a7beb6baef2fe9e518becd3fc7c6fa": {
+      "source_url": "https://preview.redd.it/nzdjewjujxih1.jpg?width=3024&format=pjpg&auto=webp&s=97f738441e006f4156e5cf5950035d02e0e4a6c2",
+      "dest_path": "reddit.com/2026-08-12/1vmbls7_nzdjewjujxih1.jpg",
+      "status": "done",
+      "bytes": 706618,
+      "updated_at": "2026-08-12T14:15:21+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmbls7",
+        "title": "Captain Nami [One Piece](Sweetie_Fox)"
+      }
+    },
+    "sha1:a8ddd3dc6455ebb17a1d5fdc2ce0a3ac0794cb74": {
+      "source_url": "https://media.redgifs.com/PerfectSoftPitbull.mp4",
+      "dest_path": "reddit.com/2026-08-12/1vmbhu8_PerfectSoftPitbull.mp4",
+      "status": "done",
+      "bytes": 37879886,
+      "updated_at": "2026-08-12T14:15:24+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmbhu8",
+        "title": "2b showing what under her dress by me excat17"
+      }
+    },
+    "sha1:7a20f046f537816f21626a7bf5f4c2d8992a7b02": {
+      "source_url": "https://preview.redd.it/o135tjrqyyih1.jpg?width=853&format=pjpg&auto=webp&s=12a7c4ea77f0a5bac3a4bdb0fc2d4c20aae9bad8",
+      "dest_path": "reddit.com/2026-08-12/1vmipf5_o135tjrqyyih1.jpg",
+      "status": "done",
+      "bytes": 65111,
+      "updated_at": "2026-08-12T17:56:11+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmipf5",
+        "title": "Bunny girl by me Faceless-Brat"
+      }
+    },
+    "sha1:cc3f15ce6618bf8cea414d27f0a43c55a0a43537": {
+      "source_url": "https://preview.redd.it/dc8473sqyyih1.jpg?width=3393&format=pjpg&auto=webp&s=7372679dccd366956047c2fbd15ec5ada5526c19",
+      "dest_path": "reddit.com/2026-08-12/1vmipf5_dc8473sqyyih1.jpg",
+      "status": "done",
+      "bytes": 1021306,
+      "updated_at": "2026-08-12T17:56:12+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmipf5",
+        "title": "Bunny girl by me Faceless-Brat"
+      }
+    },
+    "sha1:4dbed80a2d174566bca76cffed7ac79fd87ff1f9": {
+      "source_url": "https://preview.redd.it/lpjbf2sqyyih1.jpg?width=4032&format=pjpg&auto=webp&s=c4757398b7e0f439eef79c9a2107d592f78e0b9c",
+      "dest_path": "reddit.com/2026-08-12/1vmipf5_lpjbf2sqyyih1.jpg",
+      "status": "done",
+      "bytes": 713900,
+      "updated_at": "2026-08-12T17:56:12+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmipf5",
+        "title": "Bunny girl by me Faceless-Brat"
+      }
+    },
+    "sha1:ff621ef4008c172697c3c98766c1104d41013dbf": {
+      "source_url": "https://preview.redd.it/t8atyzrqyyih1.jpg?width=2218&format=pjpg&auto=webp&s=e882422fc721240daba97d6983ee55f8610d8b7d",
+      "dest_path": "reddit.com/2026-08-12/1vmipf5_t8atyzrqyyih1.jpg",
+      "status": "done",
+      "bytes": 514205,
+      "updated_at": "2026-08-12T17:56:13+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmipf5",
+        "title": "Bunny girl by me Faceless-Brat"
+      }
+    },
+    "sha1:332061f39a7bb8f2ecf62adb248b93fa472dd1e2": {
+      "source_url": "https://preview.redd.it/548aa2sqyyih1.jpg?width=2746&format=pjpg&auto=webp&s=452f4c5622eac6bd20073179d0bcc8e4c39acf8f",
+      "dest_path": "reddit.com/2026-08-12/1vmipf5_548aa2sqyyih1.jpg",
+      "status": "done",
+      "bytes": 977614,
+      "updated_at": "2026-08-12T17:56:13+00:00",
+      "meta": {
+        "subreddit": "nsfwcosplay",
+        "post_id": "1vmipf5",
+        "title": "Bunny girl by me Faceless-Brat"
+      }
+    }
+  },
+  "jobs": {
+    "7a8d4a45-cd7f-4019-bb51-83ed094db4cf": {
+      "id": "7a8d4a45-cd7f-4019-bb51-83ed094db4cf",
+      "entry_point_id": "15d3b6d8-840c-49ca-9332-a3b29dbe6fa2",
+      "status": "done",
+      "phase": "downloading",
+      "found": 32,
+      "queued": 32,
+      "downloaded": 32,
+      "skipped": 0,
+      "failed": 0,
+      "pending": 0,
+      "message": "Completed",
+      "started_at": "2026-08-12T14:15:02+00:00",
+      "finished_at": "2026-08-12T14:15:24+00:00"
+    },
+    "6142599c-c463-461f-906b-ddb48c15717d": {
+      "id": "6142599c-c463-461f-906b-ddb48c15717d",
+      "entry_point_id": "3d800d0c-31ef-4d8a-ad37-fe2bc3dfbeab",
+      "status": "done",
+      "phase": "downloading",
+      "found": 5,
+      "queued": 5,
+      "downloaded": 5,
+      "skipped": 0,
+      "failed": 0,
+      "pending": 0,
+      "message": "Completed",
+      "started_at": "2026-08-12T17:56:07+00:00",
+      "finished_at": "2026-08-12T17:56:13+00:00"
+    }
+  }
+}
