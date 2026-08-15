@@ -14,7 +14,10 @@
   const errorBanner = document.getElementById("error-banner");
   const entryList = document.getElementById("entry-list");
   const emptyState = document.getElementById("empty-state");
+  const emptyTitle = document.getElementById("empty-title");
+  const emptyHint = document.getElementById("empty-hint");
   const countLabel = document.getElementById("count-label");
+  const domainFilter = document.getElementById("domain-filter");
   const settingsDialog = document.getElementById("settings-dialog");
   const settingsForm = document.getElementById("settings-form");
   const settingsCancelBtn = document.getElementById("settings-cancel-btn");
@@ -32,6 +35,8 @@
 
   /** @type {string | null} */
   let editingEntryId = null;
+  /** @type {any[]} */
+  let allEntries = [];
   /** @type {Record<string, any>} */
   const entriesById = {};
   /** @type {Record<string, string>} */
@@ -94,6 +99,58 @@
     formError.classList.remove("hidden");
   }
 
+  function entryDomain(url) {
+    try {
+      let host = new URL(url).hostname.toLowerCase();
+      if (host.startsWith("www.")) {
+        host = host.slice(4);
+      }
+      return host;
+    } catch {
+      return "";
+    }
+  }
+
+  function rebuildDomainFilter(entries) {
+    const selected = domainFilter.value;
+    const domains = Array.from(
+      new Set(
+        entries
+          .map((entry) => entryDomain(entry.url))
+          .filter(Boolean)
+      )
+    ).sort((a, b) => a.localeCompare(b));
+
+    domainFilter.innerHTML = "";
+    const allOption = document.createElement("option");
+    allOption.value = "";
+    allOption.textContent = "Все";
+    domainFilter.append(allOption);
+
+    for (const domain of domains) {
+      const option = document.createElement("option");
+      option.value = domain;
+      option.textContent = domain;
+      domainFilter.append(option);
+    }
+
+    domainFilter.value = domains.includes(selected) ? selected : "";
+  }
+
+  function getFilteredEntries() {
+    const selected = domainFilter.value;
+    if (!selected) {
+      return allEntries.slice();
+    }
+    return allEntries.filter((entry) => entryDomain(entry.url) === selected);
+  }
+
+  function setEntries(entries) {
+    allEntries = Array.isArray(entries) ? entries.slice() : [];
+    rebuildDomainFilter(allEntries);
+    renderEntries(getFilteredEntries());
+  }
+
   function formatJobProgress(job) {
     if (!job) {
       return "";
@@ -123,8 +180,21 @@
     for (const key of Object.keys(entriesById)) {
       delete entriesById[key];
     }
+    for (const entry of allEntries) {
+      entriesById[entry.id] = entry;
+    }
 
     if (!entries.length) {
+      if (!allEntries.length) {
+        emptyTitle.textContent = "Пока нет входных точек.";
+        emptyHint.textContent =
+          "Нажмите Add, чтобы добавить URL и интервал в часах.";
+        emptyHint.classList.remove("hidden");
+      } else {
+        emptyTitle.textContent = "Нет точек для выбранного домена.";
+        emptyHint.textContent = "";
+        emptyHint.classList.add("hidden");
+      }
       emptyState.classList.remove("hidden");
       return;
     }
@@ -132,7 +202,6 @@
     emptyState.classList.add("hidden");
 
     for (const entry of entries) {
-      entriesById[entry.id] = entry;
       const item = document.createElement("li");
       item.className = "entry-item";
       item.dataset.entryId = entry.id;
@@ -227,7 +296,7 @@
           jobByEntry[entry.id] = entry.active_job;
         }
       }
-      renderEntries(data.entry_points || []);
+      setEntries(data.entry_points || []);
       syncUpdateAllButton();
       showBanner("");
     } catch (err) {
@@ -329,8 +398,7 @@
   }
 
   function syncUpdateAllButton() {
-    const hasEntries = Number(countLabel.textContent || "0") > 0;
-    updateAllBtn.disabled = !hasEntries;
+    updateAllBtn.disabled = allEntries.length === 0;
   }
 
   async function startUpdateAll() {
@@ -434,6 +502,11 @@
     dialog.showModal();
     urlInput.focus();
   }
+
+  domainFilter.addEventListener("change", () => {
+    renderEntries(getFilteredEntries());
+    syncUpdateAllButton();
+  });
 
   addBtn.addEventListener("click", openDialog);
   updateAllBtn.addEventListener("click", startUpdateAll);

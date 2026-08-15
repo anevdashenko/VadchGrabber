@@ -25,11 +25,17 @@
       <div class="panel-head">
         <h2 id="list-heading">Список</h2>
         <span class="count" id="count-label">0</span>
+        <label class="field filter-field">
+          <span class="sr-only">Фильтр по домену</span>
+          <select id="domain-filter" aria-label="Фильтр по домену">
+            <option value="">Все</option>
+          </select>
+        </label>
       </div>
 
       <div id="empty-state" class="empty hidden">
-        <p>Пока нет входных точек.</p>
-        <p class="muted">Нажмите Add, чтобы добавить URL и интервал в часах.</p>
+        <p id="empty-title">Пока нет входных точек.</p>
+        <p class="muted" id="empty-hint">Нажмите Add, чтобы добавить URL и интервал в часах.</p>
       </div>
 
       <ul id="entry-list" class="entry-list"></ul>

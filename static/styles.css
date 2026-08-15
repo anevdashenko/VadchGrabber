@@ -92,9 +92,35 @@ h1 {
 
 .panel-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 1rem;
+}
+
+.panel-head .filter-field {
+  margin-left: auto;
+  margin-bottom: 0;
+  min-width: 10rem;
+  max-width: 16rem;
+}
+
+.panel-head .filter-field select {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.9rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .count {
@@ -335,6 +361,12 @@ h1 {
 
   .header-actions .btn {
     flex: 1 1 auto;
+  }
+
+  .panel-head .filter-field {
+    margin-left: 0;
+    flex: 1 1 100%;
+    max-width: none;
   }
 
   .entry-item {
