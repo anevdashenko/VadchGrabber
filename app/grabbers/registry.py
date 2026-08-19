@@ -6,12 +6,15 @@ from urllib.parse import urlparse
 
 from app.grabbers.base import Grabber
 from app.grabbers.dvach import DvachGrabber
+from app.grabbers.nhentai import NhentaiGrabber
 from app.grabbers.reddit import RedditGrabber
 
 
 class GrabberRegistry:
     def __init__(self, grabbers: list[Grabber] | None = None) -> None:
-        self._grabbers = list(grabbers or [DvachGrabber(), RedditGrabber()])
+        self._grabbers = list(
+            grabbers or [DvachGrabber(), RedditGrabber(), NhentaiGrabber()]
+        )
 
     def resolve(self, url: str) -> Grabber:
         host = urlparse(url).netloc.lower()

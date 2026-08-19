@@ -18,7 +18,8 @@
     ".gif",
     ".webm",
     ".mp4",
-    ".webp"
+    ".webp",
+    ".avif"
   ],
   "cookies_path": "cookies.txt",
   "log_path": "logs/vachgrabber.log"

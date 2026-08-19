@@ -51,7 +51,7 @@ def validate_url(url: str) -> str:
 
 
 def normalize_entry_url(url: str) -> str:
-    """Validate and normalize entry URLs (Reddit → old.reddit subreddit root)."""
+    """Validate and normalize supported entry URLs."""
     cleaned = validate_url(url)
     parsed = urlparse(cleaned)
     host = parsed.netloc.lower()
@@ -59,6 +59,18 @@ def normalize_entry_url(url: str) -> str:
         host_bare = host[4:]
     else:
         host_bare = host
+
+    if host_bare == "nhentai.net":
+        match = re.fullmatch(
+            r"/tag/([A-Za-z0-9][A-Za-z0-9_-]*)/?",
+            parsed.path or "",
+            flags=re.I,
+        )
+        if not match:
+            raise ValueError(
+                "nhentai URL must be a tag like https://nhentai.net/tag/group/"
+            )
+        return f"https://nhentai.net/tag/{match.group(1).lower()}/"
 
     is_reddit = (
         host_bare == "reddit.com"
@@ -129,6 +141,6 @@ def guess_content_type(filename: str) -> str:
         return "gif"
     if lower.endswith((".webm", ".mp4")):
         return "video"
-    if lower.endswith((".jpg", ".jpeg", ".png", ".webp")):
+    if lower.endswith((".avif", ".jpg", ".jpeg", ".png", ".webp")):
         return "image"
     return "unknown"
