@@ -26,6 +26,7 @@
   const useBrowserUaBtn = document.getElementById("use-browser-ua-btn");
   const grabberDelayInput = document.getElementById("grabber-delay-input");
   const settingsSaveBtn = document.getElementById("settings-save-btn");
+  const FORM_PREFS_KEY = "vachgrabber.entryFormPrefs";
 
   let config = {
     default_lookback_hours: 24,
@@ -344,6 +345,50 @@
     settingsDialog.close();
   }
 
+  function readFormPrefs() {
+    try {
+      const raw = window.localStorage.getItem(FORM_PREFS_KEY);
+      if (!raw) {
+        return {};
+      }
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeFormPrefs({ lookbackHours, pathMode }) {
+    try {
+      window.localStorage.setItem(
+        FORM_PREFS_KEY,
+        JSON.stringify({ lookbackHours, pathMode })
+      );
+    } catch {
+      // Ignore quota / private-mode storage errors.
+    }
+  }
+
+  function lastLookbackHours() {
+    const prefs = readFormPrefs();
+    const hours = Number(prefs.lookbackHours);
+    if (!Number.isInteger(hours)) {
+      return config.default_lookback_hours;
+    }
+    if (
+      hours < config.min_lookback_hours ||
+      hours > config.max_lookback_hours
+    ) {
+      return config.default_lookback_hours;
+    }
+    return hours;
+  }
+
+  function lastPathMode() {
+    const prefs = readFormPrefs();
+    return prefs.pathMode === "flat_by_scan_date" ? "flat_by_scan_date" : "nested";
+  }
+
   function closeDialog() {
     showFormError("");
     editingEntryId = null;
@@ -476,10 +521,10 @@
     editingEntryId = null;
     setDialogMode("add");
     form.reset();
-    lookbackInput.value = String(config.default_lookback_hours);
     lookbackInput.min = String(config.min_lookback_hours);
     lookbackInput.max = String(config.max_lookback_hours);
-    pathModeInput.value = "nested";
+    lookbackInput.value = String(lastLookbackHours());
+    pathModeInput.value = lastPathMode();
     dialog.showModal();
     urlInput.focus();
   }
@@ -609,6 +654,7 @@
           body: JSON.stringify(payload),
         });
       }
+      writeFormPrefs({ lookbackHours, pathMode });
       closeDialog();
       await loadEntries();
     } catch (err) {

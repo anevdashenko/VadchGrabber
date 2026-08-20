@@ -14,6 +14,83 @@
       "lookback_hours": 10,
       "path_mode": "nested",
       "created_at": "2026-08-19T13:39:34+00:00"
+    },
+    {
+      "id": "524569d8-2862-4e96-9f0e-51035028ea6f",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:35:44+00:00"
+    },
+    {
+      "id": "1d44ce25-dbda-47be-b975-b6cbcb95ff01",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:35:47+00:00"
+    },
+    {
+      "id": "21bb53a2-ed9d-4578-b166-65adb3ec336a",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:35:49+00:00"
+    },
+    {
+      "id": "71b85b05-54c4-4580-8656-f6cd6ec08c35",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:35:51+00:00"
+    },
+    {
+      "id": "7d49935e-017f-4fc6-9ca8-dac0cffa0187",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:35:53+00:00"
+    },
+    {
+      "id": "d014bb90-9f50-4dce-ae82-f2e5e7ac9e9a",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:35:55+00:00"
+    },
+    {
+      "id": "645d5348-0f29-4a32-9b2e-28009c529aa3",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:35:57+00:00"
+    },
+    {
+      "id": "83ca89e8-19b0-4c80-a751-21bc4c4a8964",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:35:59+00:00"
+    },
+    {
+      "id": "f384b445-3843-4429-8da4-44f6a42120ea",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:36:02+00:00"
+    },
+    {
+      "id": "d15fc877-e11c-4ae6-b7a6-e4f362422fef",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:36:05+00:00"
+    },
+    {
+      "id": "063869ed-495f-48c7-86ca-9aba1980e588",
+      "url": "https://nhentai.net/tag/futanari/",
+      "lookback_hours": 24,
+      "path_mode": "nested",
+      "created_at": "2026-08-20T11:36:07+00:00"
     }
   ],
   "downloads": {
@@ -2719,7 +2796,7 @@
     "7764232d-76fc-46a5-bad3-40dbfba44af9": {
       "id": "7764232d-76fc-46a5-bad3-40dbfba44af9",
       "entry_point_id": "7df6a0a3-da40-41af-a80a-65fce76d0888",
-      "status": "running",
+      "status": "error",
       "phase": "downloading",
       "found": 244,
       "queued": 244,
@@ -2727,9 +2804,9 @@
       "skipped": 0,
       "failed": 0,
       "pending": 73,
-      "message": "Downloading…",
+      "message": "Interrupted by restart",
       "started_at": "2026-08-19T13:39:36+00:00",
-      "finished_at": null
+      "finished_at": "2026-08-20T11:35:28+00:00"
     }
   }
 }
