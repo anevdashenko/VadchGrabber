@@ -64,6 +64,11 @@ class HttpClient:
             raise ValueError("Expected JSON object")
         return data
 
+    @property
+    def request_delay_ms(self) -> int:
+        with self._request_lock:
+            return self._request_delay_ms
+
     def set_user_agent(self, user_agent: str) -> None:
         with self._request_lock:
             self.user_agent = str(user_agent)

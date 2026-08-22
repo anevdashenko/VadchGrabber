@@ -52,6 +52,7 @@ def main() -> int:
         jobs=jobs,
         output_dir=output_dir,
         http_client=http_client,
+        max_attempts=3,
     )
     registry = GrabberRegistry()
     update_service = UpdateService(

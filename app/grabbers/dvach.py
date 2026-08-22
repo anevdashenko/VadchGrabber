@@ -99,6 +99,9 @@ class DvachGrabber:
             site = "2ch.org"
 
             for post in posts:
+                post_ts = int(post.get("timestamp") or 0)
+                if post_ts < cutoff:
+                    continue
                 post_num = post.get("num")
                 files = post.get("files") or []
                 if not files:

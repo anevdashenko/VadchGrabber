@@ -10,10 +10,21 @@ from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
 
+from app.delay import sleep_ms
 from app.http_client import HttpClient
 from app.jobs import JobStore
 from app.models import download_key, utc_now_iso
 from app.state_store import StateStore
+
+_RETRYABLE_HTTP_CODES = {408, 429, 500, 502, 503, 504}
+
+
+def _is_retryable(exc: BaseException) -> bool:
+    if isinstance(exc, HTTPError):
+        return exc.code in _RETRYABLE_HTTP_CODES
+    if isinstance(exc, (URLError, TimeoutError, OSError)):
+        return True
+    return False
 
 
 @dataclass
@@ -39,11 +50,13 @@ class DownloadManager:
         jobs: JobStore,
         output_dir: Path,
         http_client: HttpClient,
+        max_attempts: int = 3,
     ) -> None:
         self._store = store
         self._jobs = jobs
         self._output_dir = Path(output_dir)
         self._http = http_client
+        self._max_attempts = max(1, int(max_attempts))
         self._executor = ThreadPoolExecutor(
             max_workers=1,
             thread_name_prefix="dl",
@@ -105,35 +118,44 @@ class DownloadManager:
         key = item.key
         dest = self._output_dir / item.dest_path
         tmp_path = dest.with_suffix(dest.suffix + ".part")
+        last_error: BaseException | None = None
 
         try:
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            data = self._http.request(item.source_url)
+            for attempt in range(1, self._max_attempts + 1):
+                try:
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    data = self._http.request(item.source_url)
 
-            with open(tmp_path, "wb") as fh:
-                fh.write(data)
-                fh.flush()
-                os.fsync(fh.fileno())
-            os.replace(tmp_path, dest)
+                    with open(tmp_path, "wb") as fh:
+                        fh.write(data)
+                        fh.flush()
+                        os.fsync(fh.fileno())
+                    os.replace(tmp_path, dest)
 
-            self._store.upsert_download(
-                key,
-                {
-                    "source_url": item.source_url,
-                    "dest_path": item.dest_path,
-                    "status": "done",
-                    "bytes": len(data),
-                    "updated_at": utc_now_iso(),
-                    "meta": item.meta,
-                },
-            )
-            self._jobs.bump(item.job_id, downloaded=1, pending=-1)
-        except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
-            try:
-                if tmp_path.exists():
-                    tmp_path.unlink()
-            except OSError:
-                pass
+                    self._store.upsert_download(
+                        key,
+                        {
+                            "source_url": item.source_url,
+                            "dest_path": item.dest_path,
+                            "status": "done",
+                            "bytes": len(data),
+                            "updated_at": utc_now_iso(),
+                            "meta": item.meta,
+                        },
+                    )
+                    self._jobs.bump(item.job_id, downloaded=1, pending=-1)
+                    return
+                except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+                    last_error = exc
+                    try:
+                        if tmp_path.exists():
+                            tmp_path.unlink()
+                    except OSError:
+                        pass
+                    if attempt >= self._max_attempts or not _is_retryable(exc):
+                        break
+                    sleep_ms(self._http.request_delay_ms * attempt)
+
             self._store.upsert_download(
                 key,
                 {
@@ -142,7 +164,7 @@ class DownloadManager:
                     "status": "failed",
                     "bytes": 0,
                     "updated_at": utc_now_iso(),
-                    "error": str(exc),
+                    "error": str(last_error) if last_error else "download failed",
                     "meta": item.meta,
                 },
             )
