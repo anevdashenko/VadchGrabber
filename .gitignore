@@ -1,6 +1,7 @@
 logs/
 cookies.txt
 cookies.json
+state.json
 *.part
 output/
 __pycache__/
